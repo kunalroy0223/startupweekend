@@ -274,10 +274,14 @@ export function Hero() {
                       data-anim
                       initial={{ y: "105%" }}
                       animate={live ? { y: "0%" } : {}}
-                      transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.18 }}
-                      className="display-xl block uppercase lg:!text-[clamp(2.1rem,9.8vw,10.5rem)]"
+                      transition={{
+                        duration: 1.2,
+                        ease: [0.16, 1, 0.3, 1],
+                        delay: 0.18,
+                      }}
+                      className="display-xl block whitespace-nowrap uppercase !text-[clamp(2rem,16vw,7rem)] md:!text-[clamp(5rem,12vw,8rem)] lg:!text-[clamp(2.1rem,9.8vw,10.5rem)]"
                     >
-                      <span className="block whitespace-nowrap text-[clamp(3rem,19vw,8rem)] lg:inline lg:text-inherit">Let&apos;s see</span>{" "}<span className="block w-fit text-[clamp(5rem,29vw,12rem)] lg:inline lg:text-inherit">you</span>
+                      Let&apos;s see you
                     </motion.span>
                   </span>
                   <motion.span
@@ -286,7 +290,7 @@ export function Hero() {
                     initial={{ opacity: 0, scale: 0.6, rotate: -20 }}
                     animate={live ? { opacity: 1, scale: 1, rotate: -4 } : {}}
                     transition={{ delay: 0.7, type: "spring", stiffness: 120, damping: 12 }}
-                    className="relative left-[clamp(6rem,39vw,16rem)] lg:left-[max(0px,min(calc(100%_-_0.38em),calc(min(100vw,1680px)_-_clamp(2rem,8vw,7rem)_-_2.65em)))] -mt-[0.82em] lg:-mt-[0.60em] block w-fit font-script text-[clamp(4rem,23vw,9rem)] lg:text-[clamp(3.5rem,11.9vw,13.3rem)] leading-[0.95] text-green [text-shadow:6px_6px_0_#000]"
+                    className="relative ml-auto mr-1 -mt-[0.30em] block w-fit font-script text-[clamp(3rem,17.25vw,6.75rem)] leading-[0.95] text-green [text-shadow:6px_6px_0_#000] lg:ml-0 lg:mr-0 lg:left-[max(0px,min(calc(100%_-_0.38em),calc(min(100vw,1680px)_-_clamp(2rem,8vw,7rem)_-_2.65em)))] lg:-mt-[0.60em] lg:text-[clamp(2.625rem,8.925vw,9.975rem)]"
                   >
                     cook.
                   </motion.span>
@@ -388,3 +392,4 @@ export function Hero() {
     </section>
   );
 }
+
