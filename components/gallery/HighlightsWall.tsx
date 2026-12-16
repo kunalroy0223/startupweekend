@@ -8,17 +8,6 @@ import { track } from "@/lib/analytics";
 import { PlaceholderArt } from "./PlaceholderArt";
 import { Lightbox } from "./Lightbox";
 
-const clips = [
-  "polygon(0 2%,100% 0,99% 97%,1% 100%)",
-  "polygon(3% 0,100% 2%,97% 100%,0 98%)",
-  "polygon(0 0,98% 4%,100% 100%,2% 95%)",
-  "polygon(1% 3%,97% 0,100% 96%,0 100%)",
-  "polygon(4% 0,100% 5%,96% 100%,0 94%)",
-  "polygon(0 4%,100% 0,100% 100%,3% 97%)",
-  "polygon(2% 0,98% 2%,100% 98%,0 100%)",
-];
-const rot = [-0.8, 1.2, 0, -1.4, 2, 0.6, -1.8];
-
 export function HighlightsWall() {
   const [open, setOpen] = useState<number | null>(null);
 
@@ -38,43 +27,37 @@ export function HighlightsWall() {
           return (
             <li
               key={h.id}
-              className="relative [grid-column:span_var(--cs)] [grid-row:span_var(--rs)] lg:[grid-column:span_var(--cl)] lg:[grid-row:span_var(--rl)]"
+              className="relative min-w-0 [grid-column:span_var(--cs)] [grid-row:span_var(--rs)] lg:[grid-column:span_var(--cl)] lg:[grid-row:span_var(--rl)]"
               style={{
                 ["--cs" as string]: h.spanSm[0],
                 ["--rs" as string]: h.spanSm[1],
                 ["--cl" as string]: h.span[0],
                 ["--rl" as string]: h.span[1],
-                transform: `rotate(${rot[i % rot.length]}deg)`,
               }}
             >
               <button
                 type="button"
                 onClick={() => openAt(i)}
-                data-cursor={h.kind === "video" ? "Play" : "View"}
-                className="group relative block h-full w-full overflow-hidden text-left transition-[clip-path,transform] duration-700 ease-[var(--ease-out-expo)] hover:[clip-path:polygon(0_0,100%_0,100%_100%,0_100%)!important]"
-                style={{ clipPath: clips[i % clips.length] }}
+                className="group relative block h-full w-full overflow-hidden rounded-xl bg-ink text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
                 aria-label={`${h.kind === "video" ? "Play video" : "Open photo"}: ${h.caption}${real ? "" : " (coming soon)"}`}
               >
-                <span className="absolute inset-0 transition-transform duration-[1200ms] ease-[var(--ease-out-expo)] group-hover:scale-[1.06] motion-reduce:transition-none">
+                <span className="absolute inset-0 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-[1.025]">
                   {real && h.src ? (
-                    <Image src={h.src} alt={h.alt} fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
+                    <Image src={h.src} alt={h.alt} fill sizes={`(min-width:1680px) ${Math.ceil(1568 * h.span[0] / 12)}px, (min-width:1024px) ${Math.ceil(94 * h.span[0] / 12)}vw, ${h.spanSm[0] === 6 ? 94 : 46}vw`} className="object-cover" />
                   ) : (
                     <PlaceholderArt seed={h.seed} label={h.alt} kind={h.kind} />
                   )}
                 </span>
 
                 {h.kind === "video" ? (
-                  <span aria-hidden="true" className="absolute left-1/2 top-1/2 grid size-20 -translate-x-1/2 -translate-y-1/2 place-items-center transition-transform duration-500 group-hover:scale-110 md:size-24">
-                    <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full animate-spin-slow motion-reduce:animate-none">
-                      <path d="M50 4c14 0 22 8 32 14s14 18 14 32-6 24-14 32-18 14-32 14-24-6-32-14S4 64 4 50s6-22 14-32S36 4 50 4z" fill="#000" stroke="#39c463" strokeWidth="2" />
-                    </svg>
-                    <svg viewBox="0 0 24 24" className="relative ml-1 size-7 text-green">
+                  <span aria-hidden="true" className="absolute left-1/2 top-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/30 bg-void/75 text-green motion-safe:transition-colors motion-safe:duration-200 group-hover:bg-void/95 md:size-14 lg:size-16">
+                    <svg viewBox="0 0 24 24" className="ml-0.5 size-6 md:size-7">
                       <path d="M6 4l14 8-14 8z" fill="currentColor" />
                     </svg>
                   </span>
                 ) : null}
 
-                <span className="absolute inset-x-0 top-0 flex translate-y-[-100%] items-start justify-between gap-3 bg-void/85 p-3 text-sm text-white transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-y-0 group-focus-visible:translate-y-0">
+                <span className="absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-1.5 bg-void/85 p-2.5 text-xs text-white opacity-0 motion-safe:transition-opacity motion-safe:duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 sm:p-3 sm:text-sm">
                   <span>{h.caption}</span>
                   <span className="font-mono text-[0.62rem] uppercase tracking-widest text-green">{h.kind}</span>
                 </span>
@@ -84,7 +67,7 @@ export function HighlightsWall() {
         })}
       </ul>
 
-      <div className="mt-10 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-7 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
         <button
           type="button"
           onClick={() => openAt(0)}

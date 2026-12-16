@@ -131,10 +131,17 @@
   }
 }
 
-/* Custom cursor only for fine pointers */
-@media (hover: hover) and (pointer: fine) {
-  html.has-cursor, html.has-cursor body, html.has-cursor a, html.has-cursor button, html.has-cursor [role="button"], html.has-cursor label { cursor: none !important; }
+/* The browser moves one static dot. Keep native editing and media controls. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  html, body, a, button, [role="button"], label, select, summary, [draggable="true"] {
+    cursor: url("/dot.svg") 5 5, auto !important;
+  }
+  input, textarea, [contenteditable="true"] { cursor: text; }
+  video { cursor: auto; }
 }
+
+.home-section { padding-block: clamp(3rem, 6vw, 6rem); }
+.home-stack { margin-top: clamp(2rem, 4vw, 4rem); }
 
 @keyframes morph {
   0%, 100% { border-radius: 42% 58% 63% 37% / 45% 38% 62% 55%; transform: rotate(0deg) scale(1); }
@@ -223,4 +230,14 @@ html:not(.js) [data-anim] { opacity: 1 !important; transform: none !important; t
     background-clip: text;
     color: transparent;
   }
+}
+/* The default layout also works without JavaScript and on short screens. */
+@media (min-width: 64rem) {
+  .journey > ol { width: 100%; overflow-x: auto; padding-block: 2rem; scroll-snap-type: x proximity; }
+  .journey li { scroll-snap-align: center; }
+}
+@media (min-width: 64rem) and (min-height: 680px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .journey-pinned { display: flex; flex-direction: column; justify-content: center; height: min(94svh, 56rem); }
+  .journey-pinned > ol { overflow: visible; padding-block: 0; }
+  .journey-pinned .journey-meter { display: block; }
 }

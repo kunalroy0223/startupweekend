@@ -20,12 +20,12 @@ export function ScrubWords({ text, className, dimClass = "" }: { text: string; c
     const ctx = gsap.context(() => {
       gsap.fromTo(
         el.querySelectorAll("[data-w]"),
-        { opacity: 0.16 },
+        { opacity: 0.6 },
         {
           opacity: 1,
-          stagger: 0.08,
+          stagger: 0.045,
           ease: "none",
-          scrollTrigger: { trigger: el, start: "top 82%", end: "bottom 45%", scrub: 0.6 },
+          scrollTrigger: { trigger: el, start: "top 92%", end: "bottom 65%", scrub: 0.35 },
         },
       );
     }, el);

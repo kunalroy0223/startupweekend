@@ -12,8 +12,6 @@ export type Countdown = {
   hours: number;
   minutes: number;
   seconds: number;
-  /** Whole hours since the start (live state only). */
-  hourOfEvent: number;
   /** 1-based day number (live state only). */
   dayOfEvent: number;
 };
@@ -28,7 +26,7 @@ export function getCountdown(now: number, startsAt: string, endsAt: string): Cou
   const end = Date.parse(endsAt);
   if (Number.isNaN(start) || Number.isNaN(end)) throw new Error("Invalid event dates");
 
-  if (now >= end) return { status: "ended", days: 0, hours: 0, minutes: 0, seconds: 0, hourOfEvent: 0, dayOfEvent: 0 };
+  if (now >= end) return { status: "ended", days: 0, hours: 0, minutes: 0, seconds: 0, dayOfEvent: 0 };
   if (now >= start) {
     const elapsed = now - start;
     return {
@@ -37,7 +35,6 @@ export function getCountdown(now: number, startsAt: string, endsAt: string): Cou
       hours: 0,
       minutes: 0,
       seconds: 0,
-      hourOfEvent: Math.floor(elapsed / HOUR),
       dayOfEvent: Math.floor(elapsed / DAY) + 1,
     };
   }
@@ -50,7 +47,6 @@ export function getCountdown(now: number, startsAt: string, endsAt: string): Cou
     hours: Math.floor((left % DAY) / HOUR),
     minutes: Math.floor((left % HOUR) / MIN),
     seconds: Math.floor((left % MIN) / SEC),
-    hourOfEvent: 0,
     dayOfEvent: 0,
   };
 }

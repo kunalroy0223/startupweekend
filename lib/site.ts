@@ -23,8 +23,8 @@ export const event = {
   /** Start of Day 01 in local time (IST), used only for the "days to go" counter. */
   startsAtIso: "2027-04-16T00:00:00+05:30",
   timeZone: "Asia/Kolkata",
-  startsAt: "2027-04-16T00:00:00+05:30",
-  endsAt: "2027-04-18T23:59:59+05:30",
+  // Exclusive end of the last event date in IST. Session times are unconfirmed.
+  endsAtExclusive: "2027-04-19T00:00:00+05:30",
   association: "In association with Google for Startups",
   programmeAssociation: ["Techstars", "Google for Startups"],
   ticketPrice: 1500,

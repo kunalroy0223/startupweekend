@@ -1,4 +1,3 @@
-
 /**
  * People behind Techstars Startup Weekend Siliguri 2027.
  *
@@ -93,9 +92,10 @@ export const peopleGroups: PeopleGroup[] = [
 export const people: Person[] = [
   // Facilitator
   {
-    id: "ilene-marcus",
-    name: "Ilene Marcus",
-    designation: "Facilitator",
+    id: "palak-desai",
+    name: "Palak Desai",
+    designation: "Co-Founder, Kalydo AI",
+    organisation: "Techstars Global Facilitator",
     roles: [{ group: "facilitators" }],
   },
 
@@ -155,10 +155,10 @@ export const people: Person[] = [
 
   // Mentors
   {
-    id: "rajesh-agarwal",
-    name: "Rajesh Agarwal",
-    designation: "Founder, MD & Convenor",
-    organisation: "Swavlambhi Bharat Abhiyan",
+    id: "aryan-lohia",
+    name: "Aryan Lohia",
+    designation: "Chief Operating Officer (COO)",
+    organisation: "AI Hive",
     roles: [{ group: "mentors" }],
   },
   {
@@ -210,7 +210,7 @@ export const people: Person[] = [
     roles: [{ group: "mentors" }],
   },
 
-  // Inhub E-Cell Team — preserve the order of both supplied slides
+  // Inhub E-Cell Team — ten selected members
   {
     id: "kunal-roy",
     name: "Kunal Roy",
@@ -252,16 +252,6 @@ export const people: Person[] = [
     roles: [{ group: "inhub-team" }],
   },
   {
-    id: "jeet-kundu",
-    name: "Jeet Kundu",
-    roles: [{ group: "inhub-team" }],
-  },
-  {
-    id: "shamik-banerjee",
-    name: "Shamik Banerjee",
-    roles: [{ group: "inhub-team" }],
-  },
-  {
     id: "divyashree-nag",
     name: "Divyashree Nag",
     roles: [{ group: "inhub-team" }],
@@ -269,26 +259,6 @@ export const people: Person[] = [
   {
     id: "suhani-gupta",
     name: "Suhani Gupta",
-    roles: [{ group: "inhub-team" }],
-  },
-  {
-    id: "deepak-chetri",
-    name: "Deepak Chetri",
-    roles: [{ group: "inhub-team" }],
-  },
-  {
-    id: "prityarth-pradhan",
-    name: "Prityarth Pradhan",
-    roles: [{ group: "inhub-team" }],
-  },
-  {
-    id: "sonia-madak",
-    name: "Sonia Madak",
-    roles: [{ group: "inhub-team" }],
-  },
-  {
-    id: "shyrus-pradhan",
-    name: "Shyrus Pradhan",
     roles: [{ group: "inhub-team" }],
   },
 ];

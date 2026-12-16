@@ -52,7 +52,7 @@ export function SiteNav() {
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         className="fixed inset-x-0 top-0 z-[100] pointer-events-none"
       >
-        <div className="container-x flex items-start justify-between pt-3 md:pt-4">
+        <div className="container-x flex items-center justify-between pt-3 md:pt-4">
           <Link
             href="/"
             aria-label={`${event.name} — home`}
@@ -62,7 +62,7 @@ export function SiteNav() {
           </Link>
 
           <nav aria-label="Primary" className="pointer-events-auto hidden lg:block">
-            <ul className="flex items-center bg-void/90 px-2 py-1.5 backdrop-blur-sm [clip-path:polygon(2%_0,100%_0,98%_100%,0_100%)]">
+            <ul className="flex items-center bg-void/90 px-2 py-1.5 backdrop-blur-sm rounded-xl">
               {nav.map((item) => {
                 const active = item.href === pathname;
                 return (
@@ -71,18 +71,17 @@ export function SiteNav() {
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "group relative flex items-baseline gap-1.5 px-4 py-2 font-mono text-[0.78rem] uppercase tracking-[0.14em] transition-colors",
+                        "group relative flex items-center px-4 py-2 font-mono text-[0.78rem] uppercase tracking-[0.14em] transition-colors",
                         active ? "text-void" : "text-white/75 hover:text-white",
                       )}
                     >
                       {active ? (
                         <motion.span
                           layoutId="nav-active"
-                          className="absolute inset-0 -z-0 bg-green [clip-path:polygon(4%_10%,100%_0,96%_92%,0_100%)]"
+                          className="absolute inset-0 -z-0 bg-green rounded-lg"
                           transition={{ type: "spring", stiffness: 380, damping: 32 }}
                         />
                       ) : null}
-                      <span className={cn("relative text-[0.62rem]", active ? "text-void/70" : "text-green")}>{item.index}</span>
                       <span className="relative">{item.label}</span>
                     </Link>
                   </li>
@@ -98,7 +97,7 @@ export function SiteNav() {
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
               aria-controls="site-menu"
-              className="relative grid size-12 place-items-center bg-green text-void [clip-path:polygon(8%_0,100%_6%,92%_100%,0_94%)] lg:hidden"
+              className="relative grid size-12 place-items-center bg-green text-void rounded-xl lg:hidden"
             >
               <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
               <span aria-hidden="true" className="relative block h-3 w-6">
@@ -143,7 +142,6 @@ export function SiteNav() {
                           active ? "text-green" : "text-white",
                         )}
                       >
-                        <span className="mt-3 font-mono text-xs font-normal tracking-widest text-green">{item.index}</span>
                         {item.label}
                       </Link>
                     </motion.li>

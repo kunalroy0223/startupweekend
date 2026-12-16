@@ -7,7 +7,6 @@ import { pageMeta } from "@/lib/seo";
 import { organizationLd, websiteLd, eventLd, placeLd, graph } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SmoothScroll } from "@/components/animation/SmoothScroll";
-import { Cursor } from "@/components/animation/Cursor";
 import { SiteNav } from "@/components/layout/SiteNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 
@@ -65,7 +64,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
           </main>
           <SiteFooter />
-          <Cursor />
         </SmoothScroll>
         <div aria-hidden="true" className="grain" />
         {gaId ? (

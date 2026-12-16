@@ -250,34 +250,22 @@ export const footer = {
   copyright: "© 2027 Techstars Startup Weekend Siliguri. All rights reserved.",
 };
 
-/**
- * Partner logos supplied in the brand kit.
- * NOTE: the brief lists Techstars and Google for Startups as global & programme
- * partners but leaves the other two tiers as placeholders. The placement of the
- * remaining brand-kit logos below is an editorial assumption — confirm with the
- * organising team before launch and move entries between tiers as needed.
- */
+/** Partner categories confirmed by the organising team. */
 export type Partner = { name: string; src?: string; w: number; h: number; tile?: "dark" | "light" };
 export const partnerTiers: { title: string; partners: Partner[] }[] = [
-  {
-    title: "GLOBAL & PROGRAMME PARTNERS",
-    partners: [
-      { name: "Techstars", w: 0, h: 0 },
-      { name: "Google for Startups", src: "/partners/google-for-startups.png", w: 913, h: 117 },
-    ],
-  },
-  {
-    title: "TECHNOLOGY & INNOVATION PARTNERS",
-    partners: [
-      { name: "Brex", src: "/partners/brex.png", w: 716, h: 200 },
-      { name: "GoDaddy Registry", src: "/partners/godaddy-registry.png", w: 484, h: 173 },
-    ],
-  },
-  {
-    title: "ACADEMIC & COMMUNITY PARTNERS",
-    partners: [
-      { name: "TiE Siliguri", src: "/partners/tie-siliguri.png", w: 1446, h: 491 },
-      { name: "Inspiria Knowledge Campus", src: "/partners/inspiria.png", w: 400, h: 100 },
-    ],
-  },
+  { title: "GLOBAL PARTNERS", partners: [
+    { name: "Techstars", src: "/partners/techstars.webp", w: 262, h: 105 },
+    { name: "Google for Startups", src: "/partners/google-for-startups.png", w: 913, h: 117 },
+    { name: "Brex", src: "/partners/brex.png", w: 716, h: 200 },
+    { name: "GoDaddy Registry", src: "/partners/godaddy-registry.png", w: 484, h: 173 },
+  ] },
+  { title: "ECOSYSTEM PARTNER", partners: [
+    { name: "TiE Siliguri", src: "/partners/tie-siliguri.png", w: 1446, h: 491 },
+  ] },
+  { title: "ACADEMIC PARTNER", partners: [
+    { name: "Inspiria Knowledge Campus", src: "/partners/inspiria.png", w: 400, h: 100 },
+  ] },
+  { title: "INCUBATION PARTNER", partners: [
+    { name: "Inhub E-Cell", src: "/partners/inhub-ecell.png", w: 800, h: 800 },
+  ] },
 ];

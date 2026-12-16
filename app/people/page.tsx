@@ -1,15 +1,29 @@
-
 import type { Metadata } from "next";
-import { buildMetadata, pageMeta, breadcrumbLd, graph } from "@/lib/seo";
-import { alsoIn, listedIn, groupById, people } from "@/lib/people";
+import {
+  buildMetadata,
+  pageMeta,
+  breadcrumbLd,
+  graph,
+} from "@/lib/seo";
+import {
+  alsoIn,
+  listedIn,
+  groupById,
+  people,
+} from "@/lib/people";
 import { SITE_URL } from "@/lib/site";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { PageHero } from "@/components/ui/PageHero";
-import { PersonCard } from "@/components/people/PersonCard";
+import {
+  PersonCard,
+  InhubMemberCard,
+} from "@/components/people/PersonCard";
 import { Reveal } from "@/components/motion/Reveal";
 import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = buildMetadata(pageMeta.people);
+
+/* Structured SEO data */
 
 const personLd = people.map((p) => ({
   "@type": "Person",
@@ -27,7 +41,8 @@ const personLd = people.map((p) => ({
   ...(p.linkedin ? { sameAs: [p.linkedin] } : {}),
 }));
 
-// The order here is intentional.
+/* Section ordering */
+
 const sectionOrder = [
   "facilitators",
   "mentors",
@@ -38,10 +53,22 @@ const sectionOrder = [
 
 const orderedGroups = sectionOrder.map((id) => groupById(id));
 
+/* Section colours — shared with the homepage Journey */
+
+const sectionColours: Record<string, string> = {
+  facilitators: "bg-paper text-void",
+  mentors: "on-green bg-green text-void",
+  judges: "bg-[#DCE7F2] text-void",
+  organising: "bg-slate text-void",
+  "inhub-team": "bg-green-soft text-void",
+};
+
 export default function PeoplePage() {
   return (
     <>
       <JsonLd data={graph(breadcrumbLd("/people"), ...personLd)} />
+
+      {/* Page hero */}
 
       <PageHero
         id="people-page-title"
@@ -52,27 +79,35 @@ export default function PeoplePage() {
       >
         <nav
           aria-label="People sections"
-          className="mt-12 flex flex-wrap gap-2"
+          className="mt-8 flex flex-wrap gap-3 md:mt-10"
         >
           {orderedGroups.map((g) => (
             <a
               key={g.id}
               href={`#${g.id}`}
-              className="glass inline-flex items-center gap-2.5 rounded-full py-2 pl-2 pr-4 text-sm text-white/85 transition-colors hover:text-white"
+              className="inline-flex items-center justify-center rounded-full border border-white/15 bg-white/5 px-5 py-3 text-sm font-medium text-white/85 transition-colors duration-300 hover:border-green hover:bg-green hover:text-void"
             >
-              <span className="grid size-7 place-items-center rounded-full bg-white/10 font-mono text-xs text-green">
-                {g.letter}
-              </span>
               {g.title}
             </a>
           ))}
         </nav>
       </PageHero>
 
-      {orderedGroups.map((g, groupIndex) => {
+      {/* People categories */}
+
+      {orderedGroups.map((g) => {
         const listed = listedIn(g.id);
         const also = alsoIn(g.id);
-        const light = groupIndex % 2 === 1;
+
+        const isInhub = g.id === "inhub-team";
+
+        const isGreen =
+          g.id === "mentors" || g.id === "inhub-team";
+
+        const inhubSlots = Array.from(
+          { length: Math.max(10, listed.length) },
+          (_, index) => listed[index]
+        );
 
         return (
           <section
@@ -80,120 +115,133 @@ export default function PeoplePage() {
             id={g.id}
             aria-labelledby={`${g.id}-title`}
             className={cn(
-              "scroll-mt-24 py-20 md:py-28",
-              light ? "surface-light" : "bg-void text-white"
+              "scroll-mt-24 py-12 md:py-16",
+              sectionColours[g.id]
             )}
           >
             <div className="container-x">
-              <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
-                <div className="lg:col-span-7">
-                  <p
-                    className={cn(
-                      "font-mono text-sm",
-                      light ? "text-green-deep" : "text-green"
-                    )}
-                  >
-                    {g.letter}.
-                  </p>
 
+              {/* Section heading */}
+
+              <div className="grid gap-4 lg:grid-cols-12 lg:items-end">
+                <div className="lg:col-span-7">
                   <h2
                     id={`${g.id}-title`}
-                    className="mt-2 font-display text-[clamp(2.4rem,5.4vw,5.4rem)] font-extrabold leading-[0.92] tracking-[-0.045em]"
+                    className="font-display text-[clamp(1.85rem,4.35vw,4.85rem)] font-extrabold leading-[0.98] tracking-[-0.045em]"
                   >
                     {g.title}
                   </h2>
                 </div>
 
-                <p
-                  className={cn(
-                    "text-lg leading-relaxed lg:col-span-5",
-                    light ? "text-void/75" : "text-white/75"
-                  )}
-                >
+                <p className="text-base leading-relaxed text-void/75 lg:col-span-5">
                   {g.intro}
                 </p>
               </div>
 
-              {listed.length > 0 ? (
-                <ul className="mt-16 grid grid-cols-1 gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {/* Inhub E-Cell: compact five-column layout */}
+
+              {isInhub ? (
+                <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-6 lg:gap-y-10">
+                  {inhubSlots.map((person, i) => (
+                    <Reveal
+                      as="li"
+                      key={person?.id ?? `inhub-slot-${i}`}
+                      delay={(i % 5) * 60}
+                    >
+                      <div
+                        id={person?.id}
+                        className="scroll-mt-24"
+                      >
+                        <InhubMemberCard
+                          person={person}
+                          tone="light"
+                        />
+                      </div>
+                    </Reveal>
+                  ))}
+                </ul>
+              ) : listed.length > 0 ? (
+
+                /* Standard horizontal profile layout */
+
+                <ul className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-8 md:mt-10 md:gap-y-10">
                   {listed.map((p, i) => (
                     <Reveal
                       as="li"
                       key={p.id}
-                      delay={(i % 4) * 75}
-                      className={cn(
-                        listed.length === 1 &&
-                          "sm:col-span-2 lg:col-span-3 xl:col-span-4",
-                        listed.length === 2 &&
-                          (i === 0 ? "xl:col-start-2" : "xl:col-start-3")
-                      )}
+                      delay={(i % 3) * 75}
+                      className="w-full sm:w-[calc((100%_-_2rem)/2)] xl:w-[calc((100%_-_4rem)/3)]"
                     >
                       <div
                         id={p.id}
-                        className={cn(
-                          "h-full scroll-mt-24",
-                          listed.length === 1 && "mx-auto max-w-[23rem]",
-                          i % 4 === 1 && "xl:translate-y-10",
-                          i % 4 === 2 && "xl:-translate-y-4",
-                          i % 4 === 3 && "xl:translate-y-6"
-                        )}
+                        className="h-full scroll-mt-24"
                       >
                         <PersonCard
                           person={p}
-                          tone={light ? "light" : "dark"}
-                          variant={i}
+                          tone="light"
                         />
                       </div>
                     </Reveal>
                   ))}
                 </ul>
               ) : (
-                <div
-                  className={cn(
-                    "mt-12 flex flex-col gap-4 p-7 md:flex-row md:items-center md:justify-between md:p-9",
-                    light ? "card-light" : "card"
-                  )}
-                >
-                  <div className="flex items-center gap-4">
-                    <span
-                      aria-hidden="true"
-                      className="relative flex size-3"
-                    >
-                      <span className="absolute inset-0 animate-[pulse-ring_2s_ease-out_infinite] rounded-full bg-green" />
-                      <span className="relative size-3 rounded-full bg-green" />
-                    </span>
 
-                    <p className="font-display text-xl font-semibold tracking-tight md:text-2xl">
-                      {g.empty}
-                    </p>
-                  </div>
+                /* Empty category announcement */
+
+                <div className="mt-8 flex items-center gap-4">
+                  <span
+                    aria-hidden="true"
+                    className="relative flex size-3 shrink-0"
+                  >
+                    <span
+                      className={cn(
+                        "absolute inset-0 animate-[pulse-ring_2s_ease-out_infinite] rounded-full",
+                        isGreen
+                          ? "bg-void"
+                          : "bg-green-deep"
+                      )}
+                    />
+
+                    <span
+                      className={cn(
+                        "relative size-3 rounded-full",
+                        isGreen
+                          ? "bg-void"
+                          : "bg-green-deep"
+                      )}
+                    />
+                  </span>
+
+                  <p className="font-display text-lg font-semibold tracking-tight md:text-xl">
+                    {g.empty}
+                  </p>
                 </div>
               )}
 
-              {also.length > 0 ? (
-                <p
-                  className={cn(
-                    "mt-6",
-                    light ? "text-void/75" : "text-white/70"
-                  )}
-                >
+              {/* Members with multiple roles */}
+
+              {also.length > 0 && (
+                <p className="mt-8 text-sm leading-relaxed text-void/75">
                   Also part of the {g.title}:{" "}
+
                   {also.map((p, i) => (
                     <span key={p.id}>
                       {i > 0 ? ", " : ""}
+
                       <a
                         href={`#${p.id}`}
-                        className="underline underline-offset-4 hover:text-green"
+                        className="font-medium underline underline-offset-4 transition-opacity hover:opacity-60"
                       >
                         {p.name}
                       </a>{" "}
-                      <span className="opacity-60">
+
+                      <span className="opacity-75">
                         ({groupById(p.roles[0].group).title})
                       </span>
                     </span>
                   ))}
                 </p>
-              ) : null}
+              )}
             </div>
           </section>
         );

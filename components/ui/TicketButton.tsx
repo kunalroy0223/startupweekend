@@ -10,6 +10,7 @@ type Props = {
   href?: string;
   variant?: "green" | "ink" | "paper";
   size?: "md" | "lg" | "xl";
+  shape?: "sticker" | "pill";
   className?: string;
   source: string;
 };
@@ -19,36 +20,87 @@ const tones = {
   ink: "bg-void text-white [--edge:#39c463]",
   paper: "bg-paper text-void [--edge:#000]",
 };
+
 const sizes = {
   md: "h-12 px-6 text-[0.8rem]",
   lg: "h-16 px-9 text-sm",
   xl: "h-20 md:h-24 px-10 md:px-14 text-base md:text-lg",
 };
 
-/**
- * Primary CTA. A slightly lopsided "sticker" silhouette with a hard offset
- * edge — the shape is drawn with clip-path so the focus ring stays visible.
- */
-export function TicketButton({ label = "GET YOUR TICKET", href = "/tickets", variant = "green", size = "lg", className, source }: Props) {
+export function TicketButton({
+  label = "TICKET DETAILS",
+  href = "/tickets",
+  variant = "green",
+  size = "lg",
+  shape = "sticker",
+  className,
+  source,
+}: Props) {
+  const isPill = shape === "pill";
+
+  const silhouette = isPill
+    ? "rounded-full"
+    : "[clip-path:polygon(3%_8%,97%_0,100%_86%,4%_100%)]";
+
   return (
     <Magnetic className={className}>
       <Link
         href={href}
         onClick={() => track("ticket_cta_click", { source })}
         className={cn(
-          "group relative inline-flex items-center gap-3 font-mono font-semibold tracking-[0.14em] uppercase isolate",
-          "transition-transform duration-300 ease-[var(--ease-out-expo)] hover:-rotate-2 active:scale-95",
+          "group relative isolate inline-flex items-center justify-center gap-3 font-mono font-semibold uppercase tracking-[0.14em]",
+          "transition-transform duration-300 ease-[var(--ease-out-expo)] active:scale-95",
+          isPill
+            ? "rounded-full"
+            : "hover:-rotate-2",
           sizes[size],
         )}
       >
         <span
           aria-hidden="true"
-          className="absolute inset-0 -z-10 translate-x-[5px] translate-y-[6px] bg-[var(--edge)] [clip-path:polygon(3%_8%,97%_0,100%_86%,4%_100%)] transition-transform duration-300 group-hover:translate-x-[8px] group-hover:translate-y-[9px]"
+          className={cn(
+            "absolute inset-0 -z-10 bg-[var(--edge)] transition-transform duration-300",
+            silhouette,
+            !isPill &&
+              "translate-x-[5px] translate-y-[6px] group-hover:translate-x-[8px] group-hover:translate-y-[9px]",
+          )}
         />
-        <span aria-hidden="true" className={cn("absolute inset-0 -z-10 [clip-path:polygon(3%_8%,97%_0,100%_86%,4%_100%)]", tones[variant])} />
-        <span className={cn("relative", variant === "ink" ? "text-white" : "text-void")}>{label}</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true" className={cn("relative size-5 transition-transform duration-300 group-hover:translate-x-1 group-hover:-rotate-12", variant === "ink" ? "text-green" : "text-void")}>
-          <path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="square" />
+
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute inset-0 -z-10",
+            silhouette,
+            tones[variant],
+          )}
+        />
+
+        <span
+          className={cn(
+            "relative",
+            variant === "ink" ? "text-white" : "text-void",
+          )}
+        >
+          {label}
+        </span>
+
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          className={cn(
+            "relative size-5 transition-transform duration-300 group-hover:translate-x-1",
+            !isPill && "group-hover:-rotate-12",
+            variant === "ink" ? "text-green" : "text-void",
+          )}
+        >
+          <path
+            d="M4 12h14M13 6l6 6-6 6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap={isPill ? "round" : "square"}
+            strokeLinejoin="round"
+          />
         </svg>
       </Link>
     </Magnetic>

@@ -1,122 +1,64 @@
-"use client";
-
-import { useRef } from "react";
 import { home } from "@/lib/content";
-import { getGsap } from "@/lib/gsap";
-import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
-import { SplitReveal } from "@/components/animation/SplitReveal";
 import { Eyebrow } from "@/components/ui/Eyebrow";
-import { cn } from "@/lib/cn";
 
-const pos = [
-  "md:col-span-6 md:col-start-1",
-  "md:col-span-5 md:col-start-7 md:-mt-6",
-  "md:col-span-5 md:col-start-2",
-  "md:col-span-6 md:col-start-7 md:-mt-10",
-  "md:col-span-7 md:col-start-3",
-];
-
-/** Benefits strung along a hand-drawn path that draws itself as you scroll. */
 export function WhyParticipate() {
-  const ref = useRef<HTMLElement>(null);
   const w = home.why;
-
-  useIsomorphicLayoutEffect(() => {
-    const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const { gsap } = getGsap();
-    const ctx = gsap.context(() => {
-      const path = el.querySelector<SVGPathElement>("[data-thread]");
-      if (path) {
-        const len = path.getTotalLength();
-        gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
-        gsap.to(path, {
-          strokeDashoffset: 0,
-          ease: "none",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 60%",
-            end: "bottom 80%",
-            scrub: 0.6,
-          },
-        });
-      }
-      gsap.utils.toArray<HTMLElement>("[data-benefit]").forEach((b) => {
-        gsap.from(b, {
-          y: 80,
-          opacity: 0,
-          rotate: gsap.utils.random(-4, 4),
-          duration: 1.1,
-          ease: "expo.out",
-          scrollTrigger: { trigger: b, start: "top 88%" },
-        });
-      });
-    }, el);
-    return () => ctx.revert();
-  }, []);
+  const positions = ["lg:col-start-1 lg:row-start-1", "lg:col-start-3 lg:row-start-1", "lg:col-start-1 lg:row-start-2", "lg:col-start-3 lg:row-start-2", "lg:col-start-2 lg:row-start-3 lg:text-center"];
+  const paths = ["M500 200 Q430 150 360 100", "M500 200 Q570 150 640 100", "M500 200 Q430 250 360 300", "M500 200 Q570 250 640 300", "M500 200 L500 400"];
 
   return (
-    <section
-      ref={ref}
-      aria-labelledby="why-title"
-      className="relative overflow-hidden bg-void py-20 text-white md:py-32"
-    >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1000 1600"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-x-0 top-[18%] h-[78%] w-full"
-      >
-        <path
-          data-thread
-          d="M120,0 C420,120 880,80 820,320 C760,560 160,420 220,700 C280,980 900,860 820,1120 C740,1380 300,1300 420,1600"
-          fill="none"
-          stroke="#39c463"
-          strokeWidth="3"
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
-
+    <section aria-labelledby="why-title" className="mt-5 overflow-visible font-display text-[clamp(1.85rem,4.35vw,4.85rem)] font-extrabold leading-[0.98] tracking-[-0.05em]">
       <div className="container-x relative">
         <Eyebrow className="text-white/70">{w.eyebrow}</Eyebrow>
-
-        <h2
-          id="why-title"
-          className="mt-5 overflow-visible font-display text-[clamp(2.8rem,8vw,9rem)] font-extrabold leading-[0.88] tracking-[-0.05em]"
-        >
-          <SplitReveal text="More than a weekend." />
+        <h2 id="why-title" className="mt-5 overflow-visible font-display text-[clamp(1.96rem,5.6vw,6.3rem)] font-extrabold leading-[1.05] tracking-[-0.05em]">
+          <span>More than a weekend.</span>
           <br />
-          <span className="inline-block overflow-visible pb-[0.22em] align-baseline font-script text-[1.15em] font-normal leading-[1.35] tracking-normal text-green">
-            <SplitReveal
-              text="A starting point."
-              delay={250}
-              maskClassName="pb-[0.34em] -mb-[0.34em]"
-            />
+          <span className="inline-block overflow-visible px-[0.12em] pb-[0.3em] pt-[0.08em] font-script text-[1.15em] font-normal leading-[1.35] tracking-normal text-green">
+            A starting point.
           </span>
         </h2>
-
-        <ol className="mt-16 grid gap-12 md:mt-24 md:grid-cols-12 md:gap-y-20">
-          {w.benefits.map((b, i) => (
-            <li key={b.title} data-benefit className={cn("relative", pos[i])}>
-              <div className="flex items-start gap-5">
-                <span
-                  aria-hidden="true"
-                  className="-mt-3 font-display text-[clamp(5rem,10vw,9rem)] font-extrabold leading-none text-green"
-                >
-                  {i + 1}
-                </span>
-                <div className="pt-2">
-                  <h3 className="font-display text-[clamp(1.8rem,3.4vw,3.2rem)] font-extrabold leading-none tracking-tight">
-                    {b.title}
-                  </h3>
-                  <p className="mt-3 max-w-sm text-lg text-white/75">{b.line}</p>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <div className="relative mt-8 md:mt-12">
+          <svg data-constellation aria-hidden="true" viewBox="0 0 1000 600" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block">
+            {paths.map((d, i) => (
+              <g key={d}>
+                <path d={d} fill="none" stroke="#39c463" strokeWidth="1" strokeOpacity=".35" vectorEffect="non-scaling-stroke" />
+                <path d={d} pathLength="100" fill="none" stroke="#39c463" strokeWidth="2" strokeDasharray="12 88" strokeLinecap="round" vectorEffect="non-scaling-stroke" className="why-current" style={{ animationDelay: `${-i * 0.65}s` }} />
+              </g>
+            ))}
+          </svg>
+          <div className="relative grid place-items-center py-8 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:top-0 lg:h-2/3 lg:py-0">
+            <div className="relative grid size-32 place-items-center lg:size-44">
+              <div aria-hidden="true" className="absolute inset-0 rounded-full bg-green/10 blur-2xl" />
+              <svg aria-hidden="true" viewBox="0 0 160 160" className="relative size-full overflow-visible">
+                <circle cx="80" cy="80" r="68" fill="none" stroke="#39c463" strokeOpacity=".35" strokeDasharray="2 7" />
+                <circle cx="80" cy="80" r="48" fill="#080808" stroke="#39c463" strokeOpacity=".4" />
+                <path className="why-star" d="M80 24 Q86 70 136 80 Q86 88 80 136 Q73 88 24 80 Q73 72 80 24Z" fill="#39c463" />
+                <path d="M122 23 L125 34 L136 37 L125 40 L122 51 L119 40 L108 37 L119 34Z" fill="#39c463" opacity=".65" />
+              </svg>
+            </div>
+          </div>
+          <ul className="relative grid gap-8 border-l border-green/30 why-mobile-wire pl-6 lg:grid-cols-[36%_28%_36%] lg:grid-rows-3 lg:gap-0 lg:min-h-[450px] lg:border-0 lg:pl-0">
+            {w.benefits.map((b, i) => (
+              <li key={b.title} className={`relative self-center py-5 lg:py-3 ${i === 4 ? "lg:self-start lg:pt-7 lg:[&>p]:mx-auto" : i % 2 === 0 ? "lg:pr-7 lg:text-right lg:[&>p]:ml-auto" : "lg:pl-7 lg:text-left"} ${positions[i]}`}>
+                <span aria-hidden="true" className={`absolute -left-[29px] top-7 size-2 rounded-full bg-green shadow-[0_0_12px_#39c463] lg:top-1/2 lg:-translate-y-1/2 ${i === 4 ? "lg:!top-0 lg:!left-1/2 lg:-translate-x-1/2" : i % 2 === 0 ? "lg:left-auto lg:-right-1" : "lg:-left-1"}`} />
+                <h3 className="font-display text-[clamp(1.4rem,2.5vw,2.3rem)] font-extrabold leading-tight tracking-tight">{b.title}</h3>
+                <p className="mt-3 max-w-sm text-base leading-relaxed text-white/75">{b.line}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
+      <style>{`
+        .why-current { animation: why-flow 3.6s linear infinite; }
+        .why-star { animation: why-glow 4s ease-in-out infinite; }
+        @keyframes why-flow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+        @keyframes why-glow { 0%, 100% { filter: drop-shadow(0 0 5px #39c463); } 50% { filter: drop-shadow(0 0 15px #39c463); } }
+        @media (max-width: 1023px) {
+          .why-mobile-wire::before { content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; pointer-events: none; background: repeating-linear-gradient(to bottom, transparent 0px, transparent 100px, #39c463 130px, transparent 160px); background-size: 100% 160px; animation: why-mobile-flow 2.8s linear infinite; }
+          @keyframes why-mobile-flow { to { background-position: 0 160px; } }
+        }
+        @media (prefers-reduced-motion: reduce) { .why-current, .why-star, .why-mobile-wire::before { animation: none; } .why-current { opacity: 0; } }
+      `}</style>
     </section>
   );
 }

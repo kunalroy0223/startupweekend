@@ -18,10 +18,28 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const first = useRef(true);
 
+  // Suspend continuous CSS loops outside the viewport, including gallery play badges.
+  useEffect(() => {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const node = entry.target as HTMLElement;
+        node.style.animationPlayState = entry.isIntersecting ? "running" : "paused";
+      }
+    }, { rootMargin: "80px" });
+    const nodes = document.querySelectorAll<HTMLElement>(
+      'main .animate-spin-slow, main .animate-marquee, main .animate-blink, main [data-bubble] > div > div'
+    );
+    nodes.forEach(node => observer.observe(node));
+    return () => {
+      observer.disconnect();
+      nodes.forEach(node => node.style.removeProperty("animation-play-state"));
+    };
+  }, [pathname]);
+
   useEffect(() => {
     const { gsap, ScrollTrigger } = getGsap();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
+    if (reduce || !window.matchMedia("(pointer: fine)").matches) return;
 
     const instance = new Lenis({
       duration: 1.15,

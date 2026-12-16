@@ -70,7 +70,7 @@ export function SplitReveal({
             <span
               data-anim
               className={cn(
-                "inline-block transition-transform duration-[1100ms] ease-[var(--ease-out-expo)] motion-reduce:transition-none will-change-transform",
+                "inline-block transition-transform duration-[1100ms] ease-[var(--ease-out-expo)] motion-reduce:transition-none",
                 shown ? "translate-y-0" : "translate-y-[108%]",
                 wordClassName,
               )}

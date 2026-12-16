@@ -37,7 +37,14 @@ export async function POST(req: Request) {
   try {
     const raw = await req.text();
     if (raw.length > 20_000) return json(413, { ok: false, error: "too_large" });
-    body = JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) ||
+        ["name", "email", "role", "message", "website"].some(
+          key => key in parsed && typeof parsed[key] !== "string"
+        )) {
+      return json(400, { ok: false, error: "invalid_fields" });
+    }
+    body = parsed;
   } catch {
     return json(400, { ok: false, error: "invalid_json" });
   }

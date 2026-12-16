@@ -28,7 +28,7 @@ function Media({ slot }: { slot: HighlightSlot }) {
         poster={slot.src}
         controls
         playsInline
-        preload="metadata"
+        preload="none"
         className="max-h-[75vh] w-full bg-black"
         onPlay={() => track("video_play", { slot: slot.id })}
       >
@@ -39,7 +39,7 @@ function Media({ slot }: { slot: HighlightSlot }) {
   if (slot.src) {
     return (
       <div className="relative h-[70vh] w-full">
-        <Image src={slot.src} alt={slot.alt} fill sizes="90vw" className="object-contain" />
+        <Image src={slot.src} alt={slot.alt} fill sizes="(min-width:1280px) 1024px, (min-width:640px) calc(92vw - 120px), 94vw" className="object-contain" />
       </div>
     );
   }

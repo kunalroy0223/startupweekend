@@ -1,6 +1,6 @@
-
 import Link from "next/link";
-import { nav, organiser, activeSocials } from "@/lib/site";
+import { nav, activeSocials } from "@/lib/site";
+// import { organiser } from "@/lib/site";
 import { footer } from "@/lib/content";
 import { Logo } from "@/components/ui/Logo";
 import { AssociationBadge } from "@/components/ui/AssociationBadge";
@@ -55,6 +55,9 @@ export function SiteFooter() {
 
         {/* Contact and social links */}
         <div className="min-w-0 md:col-span-3">
+
+          {/* Contact — temporarily hidden
+
           <h2 className="eyebrow text-white/60">Contact</h2>
 
           <a
@@ -64,8 +67,11 @@ export function SiteFooter() {
             {organiser.email}
           </a>
 
+          */}
+
+          {/* Social Links */}
           {socials.length > 0 && (
-            <div className="mt-8">
+            <div>
               <h2 className="eyebrow text-white/60">Social Links</h2>
 
               <ul className="mt-4 flex items-center gap-5">
@@ -106,17 +112,6 @@ export function SiteFooter() {
       {/* Copyright */}
       <div className="container-x relative z-10 border-t border-white/10 py-5 text-sm text-white/60">
         <p>{footer.copyright}</p>
-      </div>
-
-      {/* Background typography */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none relative -mb-[0.2em] select-none overflow-hidden text-center"
-      >
-        <span
-          data-t="54 HOURS"
-          className="font-display text-[clamp(6rem,22vw,26rem)] font-extrabold leading-[0.8] tracking-[-0.06em] text-white/[0.05] before:content-[attr(data-t)]"
-        />
       </div>
     </footer>
   );

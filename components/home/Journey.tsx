@@ -7,14 +7,6 @@ import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
 import { journeyGlyphs } from "@/components/illustrations/Glyphs";
 import { cn } from "@/lib/cn";
 
-const tilt = [-3, 2, -1.5, 3, -2];
-const clips = [
-  "polygon(0 3%,100% 0,98% 100%,2% 96%)",
-  "polygon(2% 0,100% 4%,100% 97%,0 100%)",
-  "polygon(0 0,97% 3%,100% 100%,3% 97%)",
-  "polygon(3% 2%,100% 0,97% 98%,0 100%)",
-  "polygon(0 4%,98% 0,100% 96%,2% 100%)",
-];
 const panelTone = [
   "bg-paper text-void [--g-shadow:#39c463] [--g-alt:#f0efe9]",
   "bg-green text-void on-green",
@@ -24,91 +16,111 @@ const panelTone = [
 ];
 
 /**
- * The Journey: on large screens the five beats travel sideways as you scroll
- * (one deliberate pin on the homepage). On smaller screens they stack as
- * offset, overlapping slabs — no pinning on touch devices.
+ * Desktop: one horizontal, scroll-linked transform with card-aligned resting
+ * positions. Tablet/short screens: native horizontal scrolling and snap.
+ * Mobile: equal-height cards stacked vertically. No pin with reduced motion.
  */
 export function Journey() {
   const wrap = useRef<HTMLDivElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLOListElement>(null);
 
   useIsomorphicLayoutEffect(() => {
     const el = wrap.current;
+    const view = viewport.current;
     const tr = track.current;
-    if (!el || !tr) return;
+    if (!el || !view || !tr) return;
+
     const { gsap } = getGsap();
     const mm = gsap.matchMedia();
-    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-      const distance = () => tr.scrollWidth - window.innerWidth + 80;
-      const tween = gsap.to(tr, {
+
+    mm.add("(min-width: 1024px) and (min-height: 680px) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
+      view.scrollLeft = 0;
+      view.dataset.pinned = "true";
+      view.tabIndex = -1;
+
+      const distance = () => Math.max(0, tr.scrollWidth - view.clientWidth);
+      const snapToCard = (progress: number) => {
+        const max = distance();
+        if (!max) return 0;
+        const stops = Array.from(tr.children, (card) =>
+          Math.min(max, (card as HTMLElement).offsetLeft) / max
+        );
+        return gsap.utils.snap([0, ...stops, 1], progress);
+      };
+
+      gsap.to(tr, {
         x: () => -distance(),
         ease: "none",
         scrollTrigger: {
           trigger: el,
-          start: "top top",
+          start: () => `top ${Math.max(88, Math.round((window.innerHeight - el.offsetHeight) / 2))}px`,
           end: () => `+=${distance()}`,
           pin: true,
-          scrub: 0.8,
+          scrub: 0.4,
+          snap: {
+            snapTo: snapToCard,
+            duration: { min: 0.15, max: 0.35 },
+            delay: 0.15,
+            inertia: false,
+          },
           invalidateOnRefresh: true,
           anticipatePin: 1,
         },
       });
-      gsap.to("[data-journey-progress]", {
-        scaleX: 1,
-        ease: "none",
-        scrollTrigger: { trigger: el, start: "top top", end: () => `+=${distance()}`, scrub: true },
-      });
-      gsap.utils.toArray<HTMLElement>("[data-journey-glyph]").forEach((g) => {
-        gsap.fromTo(
-          g,
-          { rotate: -25, scale: 0.6 },
-          { rotate: 0, scale: 1, ease: "back.out(2)", scrollTrigger: { trigger: g, containerAnimation: tween, start: "left 85%", end: "left 45%", scrub: true } },
-        );
-      });
+
+      return () => {
+        delete view.dataset.pinned;
+        view.tabIndex = 0;
+      };
     });
+
     return () => mm.revert();
   }, []);
 
   return (
-    <div ref={wrap} className="relative overflow-hidden pb-20 lg:flex lg:h-[100svh] lg:flex-col lg:justify-center lg:pb-0">
-      <div className="container-x mb-8 flex items-end justify-between gap-6 lg:mb-10">
-        <h3 className="font-display text-[clamp(2rem,4vw,3.8rem)] font-extrabold tracking-tight">{home.about.journeyTitle}</h3>
-          <div className="hidden h-[3px] w-1/3 bg-white/15 lg:block">
-            <div data-journey-progress className="h-full origin-left scale-x-0 bg-green" />
-          </div>
-      </div>
+    <div ref={wrap} className="container-x relative pb-8 md:pb-10">
+      <h3 id="journey-title" className="mb-5 font-display text-[clamp(1.4rem,2.8vw,2.66rem)] font-extrabold tracking-tight md:mb-7">
+        {home.about.journeyTitle}
+      </h3>
 
-      <ol ref={track} className="container-x flex flex-col gap-4 lg:w-max lg:flex-row lg:gap-6 lg:pr-[20vw]">
-        {home.about.journey.map((step, i) => {
-          const Glyph = journeyGlyphs[i];
-          return (
-            <li
-              key={step.word}
-              className={cn(
-                "relative shrink-0 [filter:drop-shadow(6px_7px_0_#000)] lg:w-[min(44vw,620px)]",
-                i % 2 ? "sm:ml-[12%] lg:ml-0 lg:mt-[8vh]" : "sm:mr-[12%] lg:mr-0",
-              )}
-              style={{ transform: `rotate(${tilt[i]}deg)` }}
-            >
-              <div
-                className={cn("relative flex h-full flex-col justify-between overflow-hidden p-6 md:p-8 lg:h-[62vh]", panelTone[i])}
-                style={{ clipPath: clips[i] }}
+      <div
+        ref={viewport}
+        role="region"
+        aria-labelledby="journey-title"
+        tabIndex={0}
+        data-lenis-prevent-horizontal
+        className="relative rounded-xl md:overflow-x-auto md:overscroll-x-contain md:snap-x md:snap-mandatory data-[pinned=true]:overflow-clip data-[pinned=true]:snap-none"
+      >
+        <ol ref={track} data-journey-track className="relative grid auto-rows-fr gap-4 md:flex md:items-stretch md:gap-5 xl:gap-6">
+          {home.about.journey.map((step, i) => {
+            const Glyph = journeyGlyphs[i];
+            return (
+              <li
+                key={step.word}
+                className={cn(
+                  "group/step flex min-w-0 flex-col justify-between gap-6 rounded-xl p-5 sm:p-6 lg:p-7",
+                  "min-h-[15rem] md:min-h-[18rem] lg:min-h-[clamp(18rem,38svh,24rem)]",
+                  "md:shrink-0 md:grow-0 md:basis-[calc((100%_-_1.25rem)/2)] md:snap-start xl:basis-[calc((100%_-_3rem)/3)]",
+                  panelTone[i],
+                )}
               >
-                <div className="flex items-start justify-between gap-4">
-                  <span className="font-mono text-sm tracking-widest opacity-70">0{i + 1} / 05</span>
-                  <span data-journey-glyph className="block">
-                    <Glyph className="size-20 md:size-28 lg:size-36" />
-                  </span>
+                <span className="ml-auto block shrink-0 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover/step:-translate-y-1">
+                  <Glyph className="size-[4.5rem] md:size-24 xl:size-28" />
+                </span>
+                <div>
+                  <p className="break-words font-display text-[clamp(2rem,3.2vw,3.4rem)] font-extrabold leading-[1.05] tracking-[-0.045em]">
+                    {step.word}
+                  </p>
+                  <p className="mt-2 min-h-[2.8em] text-base font-medium leading-[1.4] md:text-lg">
+                    {step.line}
+                  </p>
                 </div>
-                <div className="mt-10">
-                  <p className="display-xl text-[clamp(3.2rem,9vw,9rem)]">{step.word}</p>
-                  <p className="mt-3 max-w-xs text-lg font-medium md:text-xl">{step.line}</p>
-                </div>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
     </div>
   );
 }

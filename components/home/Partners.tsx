@@ -1,93 +1,45 @@
-
 import Image from "next/image";
-import { home, partnerTiers } from "@/lib/content";
-import { organiser } from "@/lib/site";
-import { SplitReveal } from "@/components/animation/SplitReveal";
+import { home, partnerTiers, type Partner } from "@/lib/content";
 import { Eyebrow } from "@/components/ui/Eyebrow";
-import { cn } from "@/lib/cn";
 
-/**
- * Partner logos are shown at their native proportions on white "plates"
- * with generous clear space — never recoloured, cropped or stretched.
- */
+function PartnerLogo({ partner }: { partner: Partner }) {
+  return (
+    <li className="flex min-w-0 items-center justify-center px-2">
+      {partner.src ? (
+        <Image src={partner.src} alt={partner.name} width={partner.w} height={partner.h}
+          sizes="(max-width: 640px) 42vw, 220px"
+          className={partner.src === "/partners/inhub-ecell.png"
+            ? "h-auto max-h-[89.6px] w-auto max-w-full object-contain md:max-h-[112px]"
+            : "h-auto max-h-16 w-auto max-w-full object-contain md:max-h-20"}
+          style={{ maxWidth: "min(100%, 220px)" }} />
+      ) : <span className="font-display text-2xl font-bold">{partner.name}</span>}
+    </li>
+  );
+}
+
 export function Partners() {
   const p = home.partners;
-
+  const [global, ...local] = partnerTiers;
   return (
-    <section
-      aria-labelledby="partners-title"
-      className="relative bg-white py-20 text-void md:py-32"
-    >
-      <div className="container-x">
-        <div className="grid gap-6 md:grid-cols-12 md:items-end">
-          <div className="md:col-span-7">
-            <Eyebrow className="text-void/70">{p.eyebrow}</Eyebrow>
-
-            <h2
-              id="partners-title"
-              className="mt-5 font-display text-[clamp(2.4rem,5.6vw,6rem)] font-extrabold leading-[0.9] tracking-[-0.045em]"
-            >
-              <SplitReveal text={p.title} />
-            </h2>
-          </div>
+    <section aria-labelledby="partners-title" className="relative bg-white py-16 text-void md:py-24">
+      <div className="container-x text-center">
+        <div className="flex justify-center"><Eyebrow className="text-void/70">{p.eyebrow}</Eyebrow></div>
+        <h2 id="partners-title" className="mt-5 font-display text-[clamp(1.68rem,3.92vw,4.2rem)] font-extrabold leading-[1.05] tracking-[-0.045em]">{p.title}</h2>
+        <div className="mx-auto mt-12 max-w-5xl md:mt-16">
+          <h3 className="eyebrow text-void/60">{global.title}</h3>
+          <ul className="mt-7 grid grid-cols-2 items-center gap-x-5 gap-y-8 sm:grid-cols-4 md:gap-x-10">
+            {global.partners.map(partner => <PartnerLogo key={partner.name} partner={partner} />)}
+          </ul>
         </div>
-
-        <div className="mt-14 space-y-12 md:mt-20">
-          {partnerTiers.map((tier, ti) => (
-            <div
-              key={tier.title}
-              className={cn(
-                "grid gap-5 border-t border-void/15 pt-6 md:grid-cols-12",
-                ti === 1 && "md:pl-[8%]",
-                ti === 2 && "md:pl-[16%]"
-              )}
-            >
-              <h3 className="eyebrow text-void/60 md:col-span-3">
-                {tier.title}
-              </h3>
-
-              <ul className="flex flex-wrap items-center gap-x-14 gap-y-8 md:col-span-9">
-                {tier.partners.map((pt) => (
-                  <li
-                    key={pt.name}
-                    className="flex h-20 items-center md:h-24"
-                  >
-                    {pt.src ? (
-                      <Image
-                        src={pt.src}
-                        alt={pt.name}
-                        width={pt.w}
-                        height={pt.h}
-                        sizes="240px"
-                        className="h-auto max-h-14 w-auto max-w-[220px] object-contain md:max-h-16"
-                      />
-                    ) : (
-                      <span className="font-display text-4xl font-bold tracking-tight md:text-5xl">
-                        {pt.name}
-                      </span>
-                    )}
-                  </li>
-                ))}
+        <div className="mx-auto mt-14 grid max-w-4xl gap-10 md:mt-20 md:grid-cols-3 md:gap-8">
+          {local.map(tier => (
+            <div key={tier.title}>
+              <h3 className="eyebrow text-void/60">{tier.title}</h3>
+              <ul className="mt-5 flex min-h-24 items-center justify-center">
+                {tier.partners.map(partner => <PartnerLogo key={partner.name} partner={partner} />)}
               </ul>
             </div>
           ))}
-
-          <div className="grid gap-5 border-t-2 border-void pt-6 md:grid-cols-12">
-            <h3 className="eyebrow text-void/60 md:col-span-3">
-              INCUBATION PARTNER
-            </h3>
-
-            <div className="flex flex-wrap items-center gap-8 md:col-span-9">
-              <Image
-                src="/partners/inhub-ecell.png"
-                alt="Inhub E-Cell logo"
-                width={800}
-                height={800}
-                sizes="120px"
-                className="size-24 md:size-28"
-              />
-            </div>
-          </div>
         </div>
       </div>
     </section>

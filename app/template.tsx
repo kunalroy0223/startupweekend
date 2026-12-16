@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 
 let hasNavigated = false;
@@ -12,11 +12,13 @@ let hasNavigated = false;
  * containing block that would break fixed/pinned elements.
  */
 export default function Template({ children }: { children: React.ReactNode }) {
-  const [animate] = useState(() => hasNavigated);
+  const reduce = useReducedMotion();
+  const [navigated] = useState(() => hasNavigated);
   useEffect(() => {
     hasNavigated = true;
   }, []);
 
+  const animate = navigated && !reduce;
   return (
     <>
       {animate ? (
