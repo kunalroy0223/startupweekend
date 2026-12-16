@@ -1,0 +1,157 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { nav, event,} from "@/lib/site";
+import { Logo } from "@/components/ui/Logo";
+import { useLenis } from "@/components/animation/SmoothScroll";
+import { cn } from "@/lib/cn";
+
+export function SiteNav() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const { scrollY } = useScroll();
+  const lenis = useLenis();
+  const menuBtn = useRef<HTMLButtonElement>(null);
+
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const prev = scrollY.getPrevious() ?? 0;
+    setHidden(y > 240 && y > prev + 4);
+    if (y < prev - 4) setHidden(false);
+  });
+
+  // close on route change
+  useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    if (open) lenis?.stop();
+    else lenis?.start();
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        menuBtn.current?.focus();
+      }
+    };
+    if (open) window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, lenis]);
+
+  return (
+    <>
+      <a href="#main" className="sr-only-focusable fixed left-4 top-4 z-[120] bg-green px-4 py-2 font-mono text-sm text-void">
+        Skip to content
+      </a>
+
+      <motion.header
+        initial={false}
+        animate={{ y: hidden && !open ? "-130%" : "0%" }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="fixed inset-x-0 top-0 z-[100] pointer-events-none"
+      >
+        <div className="container-x flex items-center justify-between pt-3 md:pt-4">
+          <Link
+            href="/"
+            aria-label={`${event.name} — home`}
+            className="pointer-events-auto relative block px-0 py-0"
+          >
+            <Logo tone="dark" priority className="h-9 w-auto md:h-11" />
+          </Link>
+
+          <nav aria-label="Primary" className="pointer-events-auto hidden lg:block">
+            <ul className="flex items-center bg-void/90 px-2 py-1.5 backdrop-blur-sm rounded-xl">
+              {nav.map((item) => {
+                const active = item.href === pathname;
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "group relative flex items-center px-4 py-2 font-mono text-[0.78rem] uppercase tracking-[0.14em] transition-colors",
+                        active ? "text-void" : "text-white/75 hover:text-white",
+                      )}
+                    >
+                      {active ? (
+                        <motion.span
+                          layoutId="nav-active"
+                          className="absolute inset-0 -z-0 bg-green rounded-lg"
+                          transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                        />
+                      ) : null}
+                      <span className="relative">{item.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          <div className="pointer-events-auto flex items-center gap-3">
+            <button
+              ref={menuBtn}
+              type="button"
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+              aria-controls="site-menu"
+              className="relative grid size-12 place-items-center bg-green text-void rounded-xl lg:hidden"
+            >
+              <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+              <span aria-hidden="true" className="relative block h-3 w-6">
+                <span className={cn("absolute left-0 top-0 h-[3px] w-6 bg-void transition-transform duration-300", open && "translate-y-[5px] rotate-45")} />
+                <span className={cn("absolute bottom-0 left-0 h-[3px] w-4 bg-void transition-all duration-300", open && "w-6 -translate-y-[4px] -rotate-45")} />
+              </span>
+            </button>
+          </div>
+        </div>
+      </motion.header>
+
+      <AnimatePresence>
+        {open ? (
+          <motion.div
+            id="site-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site menu"
+            initial={{ clipPath: "polygon(0 0, 100% 0, 100% 0, 0 0)" }}
+            animate={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)" }}
+            exit={{ clipPath: "polygon(0 100%, 100% 100%, 100% 100%, 0 100%)" }}
+            transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
+            className="fixed inset-0 z-[95] flex flex-col bg-void pt-24 dot-field-dark"
+          >
+            <nav aria-label="Mobile" className="container-x flex-1">
+              <ul className="flex flex-col gap-1">
+                {nav.map((item, i) => {
+                  const active = item.href === pathname;
+                  return (
+                    <motion.li
+                      key={item.href}
+                      initial={{ y: 60, opacity: 0, rotate: 4 }}
+                      animate={{ y: 0, opacity: 1, rotate: 0 }}
+                      transition={{ delay: 0.25 + i * 0.06, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                      style={{ paddingLeft: `${[0, 14, 4, 22, 8][i]}%` }}
+                    >
+                      <Link
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "group flex items-start gap-3 font-display text-[clamp(3rem,15vw,6rem)] font-extrabold leading-[0.95] tracking-[-0.04em]",
+                          active ? "text-green" : "text-white",
+                        )}
+                      >
+                        {item.label}
+                      </Link>
+                    </motion.li>
+                  );
+                })}
+              </ul>
+            </nav>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </>
+  );
+}
