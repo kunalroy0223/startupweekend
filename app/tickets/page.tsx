@@ -69,7 +69,7 @@ export default function TicketsPage() {
                   text="Three days."
                   immediate
                   delay={220}
-                  wordClassName="text-gradient"
+                  wordClassName="text-green"
                 />
               </span>
             </h1>
@@ -284,9 +284,9 @@ export default function TicketsPage() {
               </svg>
             </button>
 
-            {/* Handwritten message */}
+            {/* Stay tuned message */}
 
-            <p className="font-script text-3xl leading-none md:text-4xl">
+            <p className="font-display text-xl font-semibold leading-tight tracking-tight md:text-2xl">
               {t.stay}
             </p>
 

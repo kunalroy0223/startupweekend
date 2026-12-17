@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { faqs } from "@/lib/content";
@@ -25,7 +26,8 @@ export default function FaqsPage() {
       <PageHero
         id="faqs-title"
         eyebrow={faqs.eyebrow}
-        title={faqs.title}
+        title={faqs.title.split(", ")[0] + ","}
+        accent={faqs.title.split(", ").slice(1).join(", ")}
       >
         <GlyphLearn
           className="pointer-events-none absolute right-4 top-0 hidden size-24 rotate-12 opacity-90 sm:block md:right-[8%] md:size-32 lg:size-44"

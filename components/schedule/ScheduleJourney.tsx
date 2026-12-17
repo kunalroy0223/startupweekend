@@ -57,7 +57,7 @@ function DayHeader({
           </time>
         </h2>
 
-        <p className="mt-3 font-script text-[clamp(1.8rem,3vw,2.75rem)] leading-none">
+        <p className="mt-3 font-display text-[clamp(1.15rem,2vw,1.65rem)] font-semibold leading-tight tracking-tight">
           {day.tagline}
         </p>
       </div>

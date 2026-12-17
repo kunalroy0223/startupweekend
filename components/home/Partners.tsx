@@ -1,46 +1,92 @@
+
 import Image from "next/image";
 import { home, partnerTiers, type Partner } from "@/lib/content";
 import { Eyebrow } from "@/components/ui/Eyebrow";
+import { Marquee } from "@/components/animation/Marquee";
+import { Spark } from "@/components/illustrations/Glyphs";
 
 function PartnerLogo({ partner }: { partner: Partner }) {
+  if (!partner.src) return null;
+
   return (
-    <li className="flex min-w-0 items-center justify-center px-2">
-      {partner.src ? (
-        <Image src={partner.src} alt={partner.name} width={partner.w} height={partner.h}
-          sizes="(max-width: 640px) 42vw, 220px"
-          className={partner.src === "/partners/inhub-ecell.png"
-            ? "h-auto max-h-[89.6px] w-auto max-w-full object-contain md:max-h-[112px]"
-            : "h-auto max-h-16 w-auto max-w-full object-contain md:max-h-20"}
-          style={{ maxWidth: "min(100%, 220px)" }} />
-      ) : <span className="font-display text-2xl font-bold">{partner.name}</span>}
-    </li>
+    <Image
+      src={partner.src}
+      alt={partner.name}
+      width={partner.w}
+      height={partner.h}
+      sizes="220px"
+      className={
+        partner.src === "/partners/inhub-ecell.png"
+          ? "h-auto max-h-14 w-auto max-w-[220px] shrink-0 object-contain md:max-h-[78px]"
+          : "h-auto max-h-10 w-auto max-w-[180px] shrink-0 object-contain md:max-h-14 md:max-w-[220px]"
+      }
+    />
   );
 }
 
 export function Partners() {
   const p = home.partners;
-  const [global, ...local] = partnerTiers;
+
+  const partners = partnerTiers
+    .flatMap((tier) => tier.partners)
+    .filter((partner) => Boolean(partner.src));
+
   return (
-    <section aria-labelledby="partners-title" className="relative bg-white py-16 text-void md:py-24">
+    <section
+      aria-labelledby="partners-title"
+      className="relative overflow-hidden bg-white py-14 text-void md:py-20"
+    >
+      {/* Section heading */}
+
       <div className="container-x text-center">
-        <div className="flex justify-center"><Eyebrow className="text-void/70">{p.eyebrow}</Eyebrow></div>
-        <h2 id="partners-title" className="mt-5 font-display text-[clamp(1.68rem,3.92vw,4.2rem)] font-extrabold leading-[1.05] tracking-[-0.045em]">{p.title}</h2>
-        <div className="mx-auto mt-12 max-w-5xl md:mt-16">
-          <h3 className="eyebrow text-void/60">{global.title}</h3>
-          <ul className="mt-7 grid grid-cols-2 items-center gap-x-5 gap-y-8 sm:grid-cols-4 md:gap-x-10">
-            {global.partners.map(partner => <PartnerLogo key={partner.name} partner={partner} />)}
-          </ul>
+        <div className="flex justify-center">
+          <Eyebrow className="text-void/70">
+            {p.eyebrow}
+          </Eyebrow>
         </div>
-        <div className="mx-auto mt-14 grid max-w-4xl gap-10 md:mt-20 md:grid-cols-3 md:gap-8">
-          {local.map(tier => (
-            <div key={tier.title}>
-              <h3 className="eyebrow text-void/60">{tier.title}</h3>
-              <ul className="mt-5 flex min-h-24 items-center justify-center">
-                {tier.partners.map(partner => <PartnerLogo key={partner.name} partner={partner} />)}
-              </ul>
+
+        <h2
+          id="partners-title"
+          className="mt-5 font-display text-[clamp(1.68rem,3.92vw,4.2rem)] font-extrabold leading-[1.05] tracking-[-0.045em]"
+        >
+          {p.title}
+        </h2>
+      </div>
+
+      {/* Compact partner ribbon */}
+
+      <div className="relative mt-9 border-y border-green bg-white md:mt-12">
+        <Marquee
+          speed={45}
+          className="py-3 md:py-4 hover:[&>div]:[animation-play-state:paused] motion-reduce:overflow-x-auto [&>div>div]:min-w-[100vw] [&>div>div]:justify-around"
+        >
+          {partners.map((partner) => (
+            <div
+              key={partner.name}
+              className="flex shrink-0 items-center gap-8 px-5 md:gap-14 md:px-8"
+            >
+              <PartnerLogo partner={partner} />
+
+              {/* Subtle green spark separator */}
+
+              <span aria-hidden="true">
+                <Spark className="size-3 shrink-0 text-green md:size-3.5" />
+              </span>
             </div>
           ))}
-        </div>
+        </Marquee>
+
+        {/* Soft edge fading */}
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-white to-transparent md:w-24"
+        />
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent md:w-24"
+        />
       </div>
     </section>
   );

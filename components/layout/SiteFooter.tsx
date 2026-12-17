@@ -1,17 +1,49 @@
+
 import Link from "next/link";
 import { nav, activeSocials } from "@/lib/site";
 // import { organiser } from "@/lib/site";
 import { footer } from "@/lib/content";
 import { Logo } from "@/components/ui/Logo";
 import { AssociationBadge } from "@/components/ui/AssociationBadge";
-import {
-  IconInstagram,
-  IconLinkedIn,
-  IconYouTube,
-} from "@/components/ui/Icons";
 
 const footerLinkClass =
   "font-display text-2xl font-bold leading-tight tracking-tight text-white/85 transition-colors hover:text-green md:text-3xl";
+
+/* Custom social media icons */
+
+const socialIcons = {
+  instagram: "/icons/instagram.webp",
+  linkedin: "/icons/linkedin.webp",
+  youtube: "/icons/youtube.webp",
+};
+
+/* Reusable monochrome social icon */
+
+function FooterSocialIcon({
+  src,
+  className,
+}: {
+  src: string;
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-block shrink-0 bg-current ${className ?? ""}`}
+      style={{
+        maskImage: `url('${src}')`,
+        maskSize: "contain",
+        maskPosition: "center",
+        maskRepeat: "no-repeat",
+
+        WebkitMaskImage: `url('${src}')`,
+        WebkitMaskSize: "contain",
+        WebkitMaskPosition: "center",
+        WebkitMaskRepeat: "no-repeat",
+      }}
+    />
+  );
+}
 
 export function SiteFooter() {
   const socials = activeSocials();
@@ -25,6 +57,7 @@ export function SiteFooter() {
 
       <div className="container-x relative z-10 grid gap-10 pb-8 pt-20 md:grid-cols-12 md:gap-8 md:pt-24">
         {/* Brand */}
+
         <div className="md:col-span-5">
           <Logo className="h-16 w-auto md:h-20" />
 
@@ -36,6 +69,7 @@ export function SiteFooter() {
         </div>
 
         {/* Explore */}
+
         <nav
           aria-label="Footer navigation"
           className="md:col-span-3 md:col-start-7"
@@ -45,7 +79,10 @@ export function SiteFooter() {
           <ul className="mt-4 grid grid-cols-2 gap-x-5 gap-y-1 md:grid-cols-1">
             {nav.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className={footerLinkClass}>
+                <Link
+                  href={item.href}
+                  className={footerLinkClass}
+                >
                   {item.label}
                 </Link>
               </li>
@@ -54,6 +91,7 @@ export function SiteFooter() {
         </nav>
 
         {/* Contact and social links */}
+
         <div className="min-w-0 md:col-span-3">
 
           {/* Contact — temporarily hidden
@@ -70,23 +108,26 @@ export function SiteFooter() {
           */}
 
           {/* Social Links */}
+
           {socials.length > 0 && (
             <div>
-              <h2 className="eyebrow text-white/60">Social Links</h2>
+              <h2 className="eyebrow text-white/60">
+                Social Links
+              </h2>
 
               <ul className="mt-4 flex items-center gap-5">
                 {socials.map((social) => {
                   const label = social.label.toLowerCase();
 
-                  const Icon = label.includes("instagram")
-                    ? IconInstagram
+                  const iconSrc = label.includes("instagram")
+                    ? socialIcons.instagram
                     : label.includes("linkedin")
-                      ? IconLinkedIn
+                      ? socialIcons.linkedin
                       : label.includes("youtube")
-                        ? IconYouTube
+                        ? socialIcons.youtube
                         : null;
 
-                  if (!Icon) return null;
+                  if (!iconSrc) return null;
 
                   return (
                     <li key={social.label}>
@@ -96,9 +137,12 @@ export function SiteFooter() {
                         rel="noopener noreferrer"
                         aria-label={social.label}
                         title={social.label}
-                        className="inline-flex size-10 items-center justify-center text-white/70 transition-colors hover:text-green"
+                        className="inline-flex size-10 items-center justify-center text-white transition-colors duration-300 hover:text-green"
                       >
-                        <Icon className="size-5" />
+                        <FooterSocialIcon
+                          src={iconSrc}
+                          className="size-5"
+                        />
                       </a>
                     </li>
                   );
@@ -110,6 +154,7 @@ export function SiteFooter() {
       </div>
 
       {/* Copyright */}
+
       <div className="container-x relative z-10 border-t border-white/10 py-5 text-sm text-white/60">
         <p>{footer.copyright}</p>
       </div>

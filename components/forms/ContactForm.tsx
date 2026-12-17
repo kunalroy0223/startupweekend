@@ -16,6 +16,7 @@ import {
   ROLES,
   LIMITS,
   validateContact,
+  normalizePhone,
   type FieldErrors,
 } from "@/lib/contact";
 import { track } from "@/lib/analytics";
@@ -27,47 +28,8 @@ type Status =
   | { kind: "success" }
   | { kind: "error"; message: string };
 
-type ContactFieldErrors = FieldErrors & {
-  phone?: string;
-};
-
 const fieldBase =
   "w-full rounded-xl border border-void/20 bg-white px-4 py-3.5 text-base text-void placeholder:text-void/35 transition-colors duration-200 focus:border-green-ink focus:outline-none focus:ring-2 focus:ring-green/20 aria-[invalid=true]:border-[#b3261e] aria-[invalid=true]:focus:ring-[#b3261e]/10";
-
-const PHONE_LIMIT = 30;
-
-function validatePhone(value: string): string | undefined {
-  const phone = value.trim();
-
-  if (!phone) {
-    return "Please enter your phone number.";
-  }
-
-  if (!/^\+?[\d\s()-]+$/.test(phone)) {
-    return "Please enter a valid phone number.";
-  }
-
-  const digits = phone.replace(/\D/g, "");
-
-  if (digits.length < 7 || digits.length > 15) {
-    return "Please enter a valid phone number.";
-  }
-
-  if (!phone.startsWith("+") && digits.length !== 10) {
-    return "Enter a 10-digit Indian number or include your country code.";
-  }
-
-  return undefined;
-}
-
-function normalizePhone(value: string): string {
-  const phone = value.trim();
-  const digits = phone.replace(/\D/g, "");
-
-  return phone.startsWith("+")
-    ? `+${digits}`
-    : `+91${digits}`;
-}
 
 export function ContactForm() {
   const uid = useId();
@@ -75,14 +37,21 @@ export function ContactForm() {
 
   const formRef = useRef<HTMLFormElement>(null);
   const startedAt = useRef<number>(0);
+  const submitting = useRef(false);
 
-  const [errors, setErrors] = useState<ContactFieldErrors>({});
-  const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [status, setStatus] = useState<Status>({
+    kind: "idle",
+  });
   const [msgLen, setMsgLen] = useState(0);
 
   useEffect(() => {
     startedAt.current = Date.now();
   }, []);
+
+  /* ========================================
+     READ FORM DATA
+  ======================================== */
 
   const read = () => {
     const fd = new FormData(formRef.current!);
@@ -98,23 +67,11 @@ export function ContactForm() {
     };
   };
 
-  const validateForm = (
-    data: ReturnType<typeof read>,
-  ): ContactFieldErrors => {
-    const next: ContactFieldErrors = {
-      ...validateContact(data),
-    };
+  /* ========================================
+     VALIDATION
+  ======================================== */
 
-    const phoneError = validatePhone(data.phone);
-
-    if (phoneError) {
-      next.phone = phoneError;
-    }
-
-    return next;
-  };
-
-  const focusFirst = (errs: ContactFieldErrors) => {
+  const focusFirst = (errs: FieldErrors) => {
     const first = (
       ["name", "email", "phone", "role", "message"] as const
     ).find((key) => errs[key]);
@@ -124,10 +81,10 @@ export function ContactForm() {
     }
   };
 
-  const onBlurField = (key: keyof ContactFieldErrors) => {
+  const onBlurField = (key: keyof FieldErrors) => {
     if (!errors[key]) return;
 
-    const next = validateForm(read());
+    const next = validateContact(read());
 
     setErrors((current) => ({
       ...current,
@@ -135,13 +92,21 @@ export function ContactForm() {
     }));
   };
 
-  async function onSubmit(e: FormEvent) {
+  /* ========================================
+     FORMSPREE SUBMISSION
+  ======================================== */
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    if (status.kind === "submitting") return;
+    if (submitting.current) return;
 
     const data = read();
-    const errs = validateForm(data);
+
+    // Honeypot protection.
+    if (data.website) return;
+
+    const errs = validateContact(data);
 
     setErrors(errs);
 
@@ -150,55 +115,92 @@ export function ContactForm() {
       return;
     }
 
+    // Basic bot timing check.
+    if (Date.now() - data.startedAt < 2500) {
+      setStatus({
+        kind: "error",
+        message: "Please wait a moment and try again.",
+      });
+      return;
+    }
+
+    const formId =
+      process.env.NEXT_PUBLIC_FORMSPREE_FORM_ID?.trim();
+
+    if (!formId) {
+      setStatus({
+        kind: "error",
+        message:
+          "The contact form hasn't been configured yet. Please try again later.",
+      });
+      return;
+    }
+
+    submitting.current = true;
     setStatus({ kind: "submitting" });
 
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
+      const res = await fetch(
+        `https://formspree.io/f/${formId}`,
+        {
+          method: "POST",
 
-        headers: {
-          "Content-Type": "application/json",
-        },
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
 
-        body: JSON.stringify({
-          ...data,
-          phone: normalizePhone(data.phone),
-        }),
-      });
+          body: JSON.stringify({
+            name: data.name.trim(),
+            email: data.email.trim(),
+            phone: normalizePhone(data.phone),
+            role: data.role,
+            message: data.message.trim(),
 
-      const body: {
-        ok?: boolean;
-        message?: string;
-        fields?: ContactFieldErrors;
-      } = await res.json();
+            _subject:
+              `[TSWS 2027] ${data.role} — ${data.name.trim()}`,
 
-      if (res.ok && body.ok) {
+            _gotcha: data.website,
+          }),
+        }
+      );
+
+      if (res.ok) {
         setStatus({ kind: "success" });
-
-        track("contact_form_submit", {
-          role: data.role,
-        });
 
         formRef.current?.reset();
         setMsgLen(0);
         setErrors({});
 
+        try {
+          track("contact_form_submit", {
+            role: data.role,
+          });
+        } catch {
+          // Analytics must not interrupt successful submissions.
+        }
+
         return;
       }
 
-      if (body.fields) {
-        setErrors(body.fields);
-        focusFirst(body.fields);
-      }
+      const body: {
+        error?: string;
+        errors?: { message?: string }[];
+      } = await res.json().catch(() => ({}));
+
+      const errorMessage = Array.isArray(body.errors)
+        ? body.errors
+            .map((error) => error.message)
+            .filter(Boolean)
+            .join(" ")
+        : "";
 
       setStatus({
         kind: "error",
-
         message:
-          body.message ||
-          (body.fields
-            ? "Please check the highlighted fields."
-            : `Message not sent. Please email ${organiser.email} or call ${organiser.phone}.`),
+          errorMessage ||
+          body.error ||
+          `Message not sent. Please email ${organiser.email} or call ${organiser.phone}.`,
       });
     } catch {
       setStatus({
@@ -206,6 +208,8 @@ export function ContactForm() {
         message:
           "We couldn't reach the server. Check your connection and try again.",
       });
+    } finally {
+      submitting.current = false;
     }
   }
 
@@ -394,7 +398,7 @@ export function ContactForm() {
               />
             </Field>
 
-            {/* NEW — Phone number */}
+            {/* Phone number */}
 
             <Field
               label="Phone number"
@@ -410,7 +414,7 @@ export function ContactForm() {
                 autoComplete="tel"
                 placeholder="+91 98765 43210"
                 required
-                maxLength={PHONE_LIMIT}
+                maxLength={LIMITS.phone}
                 aria-invalid={Boolean(errors.phone)}
                 aria-describedby={[
                   id("phone-hint"),
