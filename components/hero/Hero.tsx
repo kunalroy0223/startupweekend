@@ -235,12 +235,6 @@ export function Hero() {
                     {bubbles[0].text}
                   </div>
                 </div>
-                <div data-bubble className="w-max self-end">
-                  <div className={cn("animate-[hero-dialogue-float_6s_ease-in-out_infinite] rounded-[6px_6px_3px_6px] w-max whitespace-nowrap px-[6px] py-[3px] font-mono text-[7.5px] leading-snug shadow-[1.5px_1.5px_0_#000] md:rounded-[7px_7px_3px_7px] md:px-2 md:py-1 md:text-[9px] md:shadow-[2px_2px_0_#000] motion-reduce:animate-none", bubbleTone[bubbles[1].tone])}
-                    style={{ ["--r" as string]: `${bubbles[1].r}deg`, ["--float-x" as string]: "2px", ["--float-y" as string]: "-3px", animationDelay: "-1s" }}>
-                    {bubbles[1].text}
-                  </div>
-                </div>
               </div>
               <motion.div
                 data-anim
@@ -266,7 +260,8 @@ export function Hero() {
                     </motion.span>
                   </span>
                 </motion.span>
-                <motion.span style={{ x: frontX, y: frontY }} className="relative mt-2 block w-full">
+                <motion.span style={{ x: frontX, y: frontY }} className="relative mt-8 block w-full md:mt-9 lg:mt-2">
+                  <span className="relative block w-fit max-w-full">
                   <span data-line="b" className="block overflow-hidden lg:whitespace-nowrap">
                     <motion.span
                       data-anim
@@ -282,6 +277,49 @@ export function Hero() {
                       Let&apos;s see you
                     </motion.span>
                   </span>
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 lg:hidden">
+                    {[1, 2].map((i) => (
+                      <span key={i} data-bubble className={cn(
+                        "absolute right-1 w-max",
+                        i === 1 ? "bottom-full mb-2 md:mb-3" : "top-full mt-2 md:mt-3",
+                      )}>
+                        <span className={cn(
+                          "block w-max whitespace-nowrap animate-[hero-dialogue-float_6s_ease-in-out_infinite] rounded-[6px_6px_3px_6px] px-[6px] py-[3px] font-mono text-[7.5px] leading-snug shadow-[1.5px_1.5px_0_#000] md:rounded-[7px_7px_3px_7px] md:px-2 md:py-1 md:text-[9px] md:shadow-[2px_2px_0_#000] motion-reduce:animate-none",
+                          bubbleTone[bubbles[i].tone],
+                        )} style={{ ["--r" as string]: `${i === 1 ? 6 : -6}deg`, ["--float-x" as string]: "2px", ["--float-y" as string]: "-3px", animationDelay: `${-i}s` }}>
+                          {bubbles[i].text}
+                        </span>
+                      </span>
+                    ))}
+                  </span>
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 hidden lg:block">
+                {bubbles.map((b, i) => (i === 1 || i === 2) ? (
+                  <span key={i} data-bubble className={cn("absolute w-max", i === 1 ? "bottom-full right-0 mb-3" : "top-full right-0 mt-4")}>
+                    <motion.span
+                      drag
+                      dragSnapToOrigin
+                      dragElastic={0.6}
+                      whileDrag={{ scale: 1.08, rotate: 0 }}
+                      initial={{ opacity: 0, y: 30, scale: 0.8 }}
+                      animate={live ? { opacity: 1, y: 0, scale: 1 } : {}}
+                      transition={{ delay: 0.9 + i * 0.12, type: "spring", stiffness: 160, damping: 16 }}
+                      className="pointer-events-auto block"
+                    >
+                      <span
+                        className={cn(
+                          "relative block w-max whitespace-nowrap animate-[hero-dialogue-float_6s_ease-in-out_infinite] px-3 py-2 font-mono text-[12px] leading-snug shadow-[4px_5px_0_#000] motion-reduce:animate-none",
+                          bubbleTone[b.tone],
+                          b.side === "l" ? "rounded-[14px_14px_14px_4px]" : "rounded-[14px_14px_4px_14px]",
+                        )}
+                        style={{ ["--r" as string]: `${i === 1 ? 6 : -6}deg`, ["--float-x" as string]: `${b.dx}px`, animationDelay: `${i * -1.3}s` }}
+                      >
+                        {b.text}
+                      </span>
+                    </motion.span>
+                  </span>
+                ) : null)}
+                  </span>
+                  </span>
                   <motion.span
                     data-anim
                     data-script
@@ -292,17 +330,11 @@ export function Hero() {
                   >
                     cook.
                   </motion.span>
-                <span data-bubble aria-hidden="true" className="pointer-events-none absolute right-1 bottom-1 w-max lg:hidden">
-                  <span className={cn("block animate-[hero-dialogue-float_6s_ease-in-out_infinite] rounded-[6px_6px_3px_6px] w-max whitespace-nowrap px-[6px] py-[3px] font-mono text-[7.5px] leading-snug shadow-[1.5px_1.5px_0_#000] md:rounded-[7px_7px_3px_7px] md:px-2 md:py-1 md:text-[9px] md:shadow-[2px_2px_0_#000] motion-reduce:animate-none", bubbleTone[bubbles[2].tone])}
-                    style={{ ["--r" as string]: `${bubbles[2].r}deg`, ["--float-x" as string]: "2px", ["--float-y" as string]: "-3px", animationDelay: "-2s" }}>
-                    {bubbles[2].text}
-                  </span>
-                </span>
                 </motion.span>
               </h1>
               {/* chat fragments (decorative, draggable on desktop) */}
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 hidden lg:block">
-                {bubbles.map((b, i) => (
+                {bubbles.map((b, i) => (i === 0 || i === 3) ? (
                   <div key={i} data-bubble className="absolute w-max" style={{ left: b.x, top: b.y }}>
                     <motion.div
                       drag
@@ -326,7 +358,7 @@ export function Hero() {
                       </div>
                     </motion.div>
                   </div>
-                ))}
+                ) : null)}
               </div>
             </div>
             <div className="relative h-7 lg:h-8">
