@@ -1,3 +1,4 @@
+
 import { home } from "@/lib/content";
 import { SplitReveal } from "@/components/animation/SplitReveal";
 import { Eyebrow } from "@/components/ui/Eyebrow";
@@ -26,9 +27,14 @@ export function AIEdition() {
               className="font-display text-[clamp(1.85rem,4.35vw,4.85rem)] font-extrabold leading-[0.98] tracking-[-0.05em]"
             >
               <SplitReveal text="Don't just use AI." />
+
               <br />
+
               <span className="text-white [text-shadow:0_2px_8px_rgba(0,0,0,0.35)]">
-                <SplitReveal text="Build with it." delay={250} />
+                <SplitReveal
+                  text="Build with it."
+                  delay={250}
+                />
               </span>
             </h2>
 
@@ -37,15 +43,26 @@ export function AIEdition() {
             </p>
           </div>
 
+          {/* Interactive token field */}
+
           <div className="min-w-0 lg:col-span-4">
             <div className="h-56 overflow-hidden rounded-2xl bg-void shadow-lg shadow-black/15 sm:h-64 lg:h-72">
-              <TokenField className="block h-full w-full touch-pan-y" />
+              <TokenField className="block h-full w-full touch-none select-none" />
             </div>
+
+            {/* Device-aware instructions */}
+
             <p
               className="mt-2 text-right font-mono text-[0.65rem] uppercase tracking-[0.18em] text-void"
               aria-hidden="true"
             >
-              move to compute
+              <span className="[@media(pointer:coarse)]:hidden">
+                move to compute
+              </span>
+
+              <span className="hidden [@media(pointer:coarse)]:inline">
+                touch &amp; hold to compute
+              </span>
             </p>
           </div>
         </div>
@@ -64,7 +81,9 @@ export function AIEdition() {
                 key={area.title}
                 className={cn(
                   "group flex min-w-0 flex-col items-start gap-4 rounded-2xl p-6 shadow-md shadow-black/10 sm:p-7 lg:flex-row lg:gap-6 lg:p-8",
-                  darkCard ? "bg-void text-white" : "bg-paper text-void",
+                  darkCard
+                    ? "bg-void text-white"
+                    : "bg-paper text-void",
                 )}
               >
                 <Glyph className="size-16 shrink-0 transition-transform duration-300 motion-safe:group-hover:-rotate-6 motion-reduce:transition-none md:size-20" />
@@ -73,6 +92,7 @@ export function AIEdition() {
                   <h4 className="font-display text-[clamp(1.35rem,2.2vw,2rem)] font-extrabold leading-tight tracking-tight">
                     {area.title}
                   </h4>
+
                   <p className="mt-2 max-w-[40ch] text-sm leading-relaxed opacity-85 md:text-base">
                     {area.line}
                   </p>
@@ -82,12 +102,15 @@ export function AIEdition() {
           })}
         </ul>
 
-        <p className="mt-5 text-sm italic md:text-right">{ai.disclaimer}</p>
+        <p className="mt-5 text-sm italic md:text-right">
+          {ai.disclaimer}
+        </p>
 
         <div className="mt-12 grid items-start gap-6 md:mt-16 lg:grid-cols-12 lg:gap-8">
           <h3 className="font-display text-[clamp(2rem,4vw,3.75rem)] font-extrabold leading-[1.02] tracking-tight lg:col-span-4">
             {ai.startTitle}
           </h3>
+
           <div className="min-w-0 lg:col-span-8">
             <PromptLog items={ai.starts} />
           </div>
@@ -95,6 +118,7 @@ export function AIEdition() {
 
         <p className="mt-10 flex max-w-3xl items-start gap-3 font-display text-xl font-bold leading-tight md:ml-auto md:mt-12 md:text-2xl">
           <Spark className="mt-1 size-5 shrink-0 md:size-6" />
+
           {ai.noExpertise}
         </p>
       </div>
