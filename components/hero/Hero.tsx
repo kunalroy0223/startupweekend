@@ -14,10 +14,10 @@ import { AssociationBadge } from "@/components/ui/AssociationBadge";
 
 /** Decorative "group chat" fragments — the ideas the hero pulls into the build. */
 const bubbles = [
-  { text: "ok but what if we actually built this?", x: "0%", y: "-5rem", r: -6, dx: -5, tone: "paper", side: "l" },
-  { text: "saved to notes, again", x: "max(55%, 16rem)", y: "-4.65rem", r: -2, dx: 6, tone: "slate", side: "l" },
-  { text: "someone should make an app for this", x: "calc(100% + clamp(1.25rem, 3vw, 2.5rem))", y: "-1.25rem", r: 5, dx: 6, tone: "green", side: "r" },
-  { text: "who's in?", x: "calc(100% + clamp(1.25rem, 3vw, 3rem))", y: "calc(100% + 1.5rem)", r: 7, dx: -5, tone: "paper", side: "r" },
+  { text: "ok but what if we actually built this?", x: "4%", y: "-3.5rem", r: -4, dx: -5, tone: "paper", side: "l" },
+  { text: "saved to notes, again", x: "58%", y: "-3rem", r: 3, dx: 6, tone: "slate", side: "l" },
+  { text: "someone should make an app for this", x: "54%", y: "calc(100% - 2.8rem)", r: 4, dx: 6, tone: "green", side: "r" },
+  { text: "who's in?", x: "max(-0.5rem, -1vw)", y: "calc(100% + 0.15rem)", r: -4, dx: -5, tone: "paper", side: "r" },
 ] as const;
 
 const bubbleTone = {
@@ -190,18 +190,6 @@ export function Hero() {
       <HeroParticles />
 
       <div className="container-x relative flex min-h-[100svh] flex-col pb-10 md:pb-14 pt-24 md:pt-24">
-        {/* top meta */}
-        <motion.div
-          data-anim
-          data-meta
-          initial={{ opacity: 0, y: -12 }}
-          animate={live ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.1 }}
-          className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between"
-        >
-          <AssociationBadge size="md" />
-        </motion.div>
-
         {/* kinetic headline */}
         <div className="relative my-auto py-6 md:py-14 lg:pt-28 lg:pb-12">
           <div className="relative w-full lg:w-fit max-w-full">
@@ -240,20 +228,30 @@ export function Hero() {
                 <span />
                 <span />
               </div>
-              <div aria-hidden="true" className="pointer-events-none mb-6 flex flex-col gap-3 px-2 lg:hidden">
-                <div data-bubble className="w-fit max-w-full self-start">
-                  <div className={cn("animate-[hero-dialogue-float_6s_ease-in-out_infinite] rounded-[9px_9px_4px_9px] px-2.5 py-1.5 font-mono text-[10px] leading-snug shadow-[2px_2px_0_#000] motion-reduce:animate-none", bubbleTone[bubbles[0].tone])}
-                    style={{ ["--r" as string]: `${bubbles[0].r}deg`, ["--float-x" as string]: "2px", ["--float-y" as string]: "-4px", animationDelay: "-0s" }}>
+              <div aria-hidden="true" className="pointer-events-none mb-2 flex flex-col gap-1 px-2 lg:hidden">
+                <div data-bubble className="w-max self-start">
+                  <div className={cn("animate-[hero-dialogue-float_6s_ease-in-out_infinite] rounded-[6px_6px_3px_6px] w-max whitespace-nowrap px-[6px] py-[3px] font-mono text-[7.5px] leading-snug shadow-[1.5px_1.5px_0_#000] md:rounded-[7px_7px_3px_7px] md:px-2 md:py-1 md:text-[9px] md:shadow-[2px_2px_0_#000] motion-reduce:animate-none", bubbleTone[bubbles[0].tone])}
+                    style={{ ["--r" as string]: `${bubbles[0].r}deg`, ["--float-x" as string]: "2px", ["--float-y" as string]: "-3px", animationDelay: "-0s" }}>
                     {bubbles[0].text}
                   </div>
                 </div>
-                <div data-bubble className="w-fit max-w-full self-end">
-                  <div className={cn("animate-[hero-dialogue-float_6s_ease-in-out_infinite] rounded-[9px_9px_4px_9px] px-2.5 py-1.5 font-mono text-[10px] leading-snug shadow-[2px_2px_0_#000] motion-reduce:animate-none", bubbleTone[bubbles[1].tone])}
-                    style={{ ["--r" as string]: `${bubbles[1].r}deg`, ["--float-x" as string]: "2px", ["--float-y" as string]: "-4px", animationDelay: "-1s" }}>
+                <div data-bubble className="w-max self-end">
+                  <div className={cn("animate-[hero-dialogue-float_6s_ease-in-out_infinite] rounded-[6px_6px_3px_6px] w-max whitespace-nowrap px-[6px] py-[3px] font-mono text-[7.5px] leading-snug shadow-[1.5px_1.5px_0_#000] md:rounded-[7px_7px_3px_7px] md:px-2 md:py-1 md:text-[9px] md:shadow-[2px_2px_0_#000] motion-reduce:animate-none", bubbleTone[bubbles[1].tone])}
+                    style={{ ["--r" as string]: `${bubbles[1].r}deg`, ["--float-x" as string]: "2px", ["--float-y" as string]: "-3px", animationDelay: "-1s" }}>
                     {bubbles[1].text}
                   </div>
                 </div>
               </div>
+              <motion.div
+                data-anim
+                data-meta
+                initial={{ opacity: 0, y: -12 }}
+                animate={live ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.8, delay: 0.1 }}
+                className="relative mb-3 mt-3 w-fit lg:mt-0"
+              >
+                <AssociationBadge size="md" className="max-md:!gap-2 max-md:[&>span:first-child]:!text-[9px] max-md:[&>span:last-child]:!h-7 max-md:[&>span:last-child]:!px-2.5 max-md:[&_img]:!h-3" />
+              </motion.div>
               <h1 id="hero-title" className="relative w-full lg:w-fit">
                 <motion.span style={{ x: backX, y: backY }} className="block">
                   <span data-line="a" className="block overflow-hidden">
@@ -290,10 +288,16 @@ export function Hero() {
                     initial={{ opacity: 0, scale: 0.6, rotate: -20 }}
                     animate={live ? { opacity: 1, scale: 1, rotate: -4 } : {}}
                     transition={{ delay: 0.7, type: "spring", stiffness: 120, damping: 12 }}
-                    className="relative ml-auto mr-1 -mt-[0.30em] block w-fit font-script text-[clamp(3rem,17.25vw,6.75rem)] leading-[0.95] text-green [text-shadow:6px_6px_0_#000] lg:ml-0 lg:mr-0 lg:left-[max(0px,min(calc(100%_-_0.38em),calc(min(100vw,1680px)_-_clamp(2rem,8vw,7rem)_-_2.65em)))] lg:-mt-[0.60em] lg:text-[clamp(2.625rem,8.925vw,9.975rem)]"
+                    className="relative ml-1 mr-0 -mt-[0.30em] block w-fit font-script text-[clamp(3rem,17.25vw,6.75rem)] leading-[0.95] text-green [text-shadow:6px_6px_0_#000] lg:ml-0 lg:mr-0 lg:left-0 lg:-mt-[0.25em] lg:text-[clamp(2.625rem,8.925vw,9.975rem)]"
                   >
                     cook.
                   </motion.span>
+                <span data-bubble aria-hidden="true" className="pointer-events-none absolute right-1 bottom-1 w-max lg:hidden">
+                  <span className={cn("block animate-[hero-dialogue-float_6s_ease-in-out_infinite] rounded-[6px_6px_3px_6px] w-max whitespace-nowrap px-[6px] py-[3px] font-mono text-[7.5px] leading-snug shadow-[1.5px_1.5px_0_#000] md:rounded-[7px_7px_3px_7px] md:px-2 md:py-1 md:text-[9px] md:shadow-[2px_2px_0_#000] motion-reduce:animate-none", bubbleTone[bubbles[2].tone])}
+                    style={{ ["--r" as string]: `${bubbles[2].r}deg`, ["--float-x" as string]: "2px", ["--float-y" as string]: "-3px", animationDelay: "-2s" }}>
+                    {bubbles[2].text}
+                  </span>
+                </span>
                 </motion.span>
               </h1>
               {/* chat fragments (decorative, draggable on desktop) */}
@@ -312,9 +316,9 @@ export function Hero() {
                     >
                       <div
                         className={cn(
-                          "relative max-w-[min(22vw,15rem)] animate-[hero-dialogue-float_6s_ease-in-out_infinite] px-4 py-3 font-mono text-[0.78rem] leading-snug shadow-[4px_5px_0_#000] motion-reduce:animate-none",
+                          "relative w-max whitespace-nowrap animate-[hero-dialogue-float_6s_ease-in-out_infinite] px-3 py-2 font-mono text-[12px] leading-snug shadow-[4px_5px_0_#000] motion-reduce:animate-none",
                           bubbleTone[b.tone],
-                          b.side === "l" ? "rounded-[18px_18px_18px_4px]" : "rounded-[18px_18px_4px_18px]",
+                          b.side === "l" ? "rounded-[14px_14px_14px_4px]" : "rounded-[14px_14px_4px_14px]",
                         )}
                         style={{ ["--r" as string]: `${b.r}deg`, ["--float-x" as string]: `${b.dx}px`, animationDelay: `${i * -1.3}s` }}
                       >
@@ -325,7 +329,15 @@ export function Hero() {
                 ))}
               </div>
             </div>
-            <div className="relative mt-4 flex w-fit sm:mt-6">
+            <div className="relative h-7 lg:h-8">
+                <div data-bubble aria-hidden="true" className="pointer-events-none absolute left-0 top-0 w-fit lg:hidden">
+                  <div className={cn("animate-[hero-dialogue-float_6s_ease-in-out_infinite] rounded-[6px_6px_3px_6px] w-max whitespace-nowrap px-[6px] py-[3px] font-mono text-[7.5px] leading-snug shadow-[1.5px_1.5px_0_#000] md:rounded-[7px_7px_3px_7px] md:px-2 md:py-1 md:text-[9px] md:shadow-[2px_2px_0_#000] motion-reduce:animate-none", bubbleTone[bubbles[3].tone])}
+                    style={{ ["--r" as string]: `${bubbles[3].r}deg`, ["--float-x" as string]: "2px", ["--float-y" as string]: "-3px", animationDelay: "-3s" }}>
+                    {bubbles[3].text}
+                  </div>
+                </div>
+            </div>
+            <div className="relative mt-2 flex w-full items-center sm:mt-3 lg:w-fit">
               <Link
                 href="/tickets"
                 onClick={() => track("ticket_cta_click", { source: "hero" })}
@@ -336,21 +348,9 @@ export function Hero() {
                   <path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.6" />
                 </svg>
               </Link>
+
             </div>
-              <div aria-hidden="true" className="pointer-events-none mt-5 flex flex-col gap-3 px-2 lg:hidden">
-                <div data-bubble className="w-fit max-w-full self-end">
-                  <div className={cn("animate-[hero-dialogue-float_6s_ease-in-out_infinite] rounded-[9px_9px_4px_9px] px-2.5 py-1.5 font-mono text-[10px] leading-snug shadow-[2px_2px_0_#000] motion-reduce:animate-none", bubbleTone[bubbles[3].tone])}
-                    style={{ ["--r" as string]: `${bubbles[3].r}deg`, ["--float-x" as string]: "2px", ["--float-y" as string]: "-4px", animationDelay: "-3s" }}>
-                    {bubbles[3].text}
-                  </div>
-                </div>
-                <div data-bubble className="w-fit max-w-full self-start">
-                  <div className={cn("animate-[hero-dialogue-float_6s_ease-in-out_infinite] rounded-[9px_9px_4px_9px] px-2.5 py-1.5 font-mono text-[10px] leading-snug shadow-[2px_2px_0_#000] motion-reduce:animate-none", bubbleTone[bubbles[2].tone])}
-                    style={{ ["--r" as string]: `${bubbles[2].r}deg`, ["--float-x" as string]: "2px", ["--float-y" as string]: "-4px", animationDelay: "-2s" }}>
-                    {bubbles[2].text}
-                  </div>
-                </div>
-              </div>
+
           </div>
 
         </div>

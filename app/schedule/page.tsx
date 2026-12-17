@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { schedule } from "@/lib/content";
@@ -36,7 +37,12 @@ export default function SchedulePage() {
       <PageHero
         id="schedule-title"
         eyebrow={h.eyebrow}
-        title={h.title}
+        title={(
+          h.title.split(". ").slice(0, 2).join(". ") + "."
+        ).replace("One team.", "One\u00A0team.")}
+        accent={h.title.split(". ").slice(2).join(". ")}
+        titleClassName="max-w-[24ch]"
+        accentNewLine
       >
         {/* Description and event date */}
 

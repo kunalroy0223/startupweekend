@@ -7,7 +7,7 @@ export default function NotFound() {
       <div>
         <p className="eyebrow text-green">404 · Not found</p>
         <h1 className="mt-4 font-display text-[clamp(2.1rem,7vw,6.3rem)] font-extrabold leading-[0.9] tracking-[-0.05em]">
-          This idea didn&apos;t <span className="font-script font-normal text-green">ship.</span>
+          This idea didn&apos;t <span className="font-display font-extrabold text-green">ship.</span>
         </h1>
         <p className="mx-auto mt-6 max-w-md text-lg text-white/70">The page you&apos;re looking for doesn&apos;t exist. Head back and keep building.</p>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-6">
