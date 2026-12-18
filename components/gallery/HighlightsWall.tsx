@@ -1,4 +1,3 @@
-
 "use client";
 
 import Image from "next/image";
@@ -25,17 +24,17 @@ const videos = highlights
 type ArchiveItem = (typeof photos)[number];
 
 const photoShapes = [
-  "w-[72vw] max-w-[360px] aspect-[4/3] md:w-[380px] md:max-w-none",
-  "w-[48vw] max-w-[250px] aspect-[3/4] md:w-[245px] md:max-w-none",
-  "w-[66vw] max-w-[340px] aspect-[5/4] md:w-[340px] md:max-w-none",
-  "w-[56vw] max-w-[280px] aspect-square md:w-[280px] md:max-w-none",
+  "aspect-[4/3] w-[64vw] max-w-[300px] sm:w-[320px] lg:w-[380px] lg:max-w-none",
+  "aspect-[3/4] w-[42vw] max-w-[195px] sm:w-[210px] lg:w-[245px] lg:max-w-none",
+  "aspect-[5/4] w-[58vw] max-w-[270px] sm:w-[290px] lg:w-[340px] lg:max-w-none",
+  "aspect-square w-[50vw] max-w-[230px] sm:w-[240px] lg:w-[280px] lg:max-w-none",
 ];
 
 const rotations = [
-  "-rotate-2",
+  "-rotate-1 sm:-rotate-2",
   "rotate-1",
   "-rotate-1",
-  "rotate-2",
+  "rotate-1 sm:rotate-2",
 ];
 
 const controlClass =
@@ -232,6 +231,38 @@ function Filmstrip({
   const [hovered, setHovered] = useState(false);
   const [touching, setTouching] = useState(false);
   const [focused, setFocused] = useState(false);
+  const resumeTimer = useRef<number | null>(null);
+
+  const clearResumeTimer = () => {
+    if (resumeTimer.current !== null) {
+      window.clearTimeout(resumeTimer.current);
+      resumeTimer.current = null;
+    }
+  };
+
+  const resumeAfterInteraction = () => {
+    clearResumeTimer();
+
+    resumeTimer.current = window.setTimeout(() => {
+      setTouching(false);
+      resumeTimer.current = null;
+    }, 1500);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (resumeTimer.current !== null) {
+        window.clearTimeout(resumeTimer.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!lightboxOpen) {
+      setFocused(false);
+      setHovered(false);
+    }
+  }, [lightboxOpen]);
   const [visible, setVisible] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
 
@@ -339,7 +370,8 @@ function Filmstrip({
 
     if (!viewport || !group) return;
 
-    setPaused(true);
+    setTouching(true);
+    resumeAfterInteraction();
 
     const loopWidth = group.getBoundingClientRect().width;
     const distance = viewport.clientWidth * 0.7;
@@ -430,12 +462,29 @@ function Filmstrip({
       <div className="relative">
         <div
           ref={viewportRef}
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
-          onTouchStart={() => setTouching(true)}
-          onTouchEnd={() => setTouching(false)}
-          onTouchCancel={() => setTouching(false)}
-          onFocusCapture={() => setFocused(true)}
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") {
+              setHovered(true);
+            }
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse") {
+              setHovered(false);
+            }
+          }}
+          onTouchStart={() => {
+            clearResumeTimer();
+            setHovered(false);
+            setFocused(false);
+            setTouching(true);
+          }}
+          onTouchEnd={resumeAfterInteraction}
+          onTouchCancel={resumeAfterInteraction}
+          onFocusCapture={(event) => {
+            if (event.target.matches(":focus-visible")) {
+              setFocused(true);
+            }
+          }}
           onBlurCapture={(event) => {
             if (
               !event.currentTarget.contains(
@@ -445,7 +494,7 @@ function Filmstrip({
               setFocused(false);
             }
           }}
-          className={`overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+          className={`overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [--edge-fade:12px] md:[--edge-fade:32px] [mask-image:linear-gradient(to_right,transparent,black_var(--edge-fade),black_calc(100%_-_var(--edge-fade)),transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_var(--edge-fade),black_calc(100%_-_var(--edge-fade)),transparent)] ${
             isVideo ? "py-2 md:py-3" : "py-5"
           }`}
         >
@@ -458,7 +507,7 @@ function Filmstrip({
                 className={`flex shrink-0 items-center ${
                   isVideo
                     ? "gap-3 pr-3 md:gap-5 md:pr-5"
-                    : "gap-5 pr-5 md:gap-7 md:pr-7"
+                    : "gap-3 pr-3 sm:gap-4 sm:pr-4 lg:gap-7 lg:pr-7"
                 }`}
               >
                 {items.map(({ slot, index }, i) => (
@@ -523,7 +572,7 @@ function Filmstrip({
                       {/* Hover play button */}
 
                       {isVideo && (
-                        <span className="absolute left-1/2 top-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-green text-void opacity-90 transition-opacity md:size-14 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
+                        <span className="absolute left-1/2 top-1/2 hidden size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-green text-void opacity-0 transition-opacity lg:grid lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
                           <svg
                             viewBox="0 0 24 24"
                             className="ml-0.5 size-5 md:size-6"
@@ -567,17 +616,7 @@ function Filmstrip({
           </div>
         </div>
 
-        {/* Soft edge fades */}
 
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-void to-transparent md:w-10"
-        />
-
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-void to-transparent md:w-16"
-        />
       </div>
 
       {/* Minimal video instruction */}
