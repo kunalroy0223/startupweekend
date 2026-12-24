@@ -11,6 +11,7 @@ import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { IconPin } from "@/components/ui/Icons";
 import { AssociationBadge } from "@/components/ui/AssociationBadge";
+import { HeroBuildGraphic } from "./HeroBuildGraphic";
 
 /** Decorative "group chat" fragments — the ideas the hero pulls into the build. */
 const bubbles = [
@@ -191,7 +192,7 @@ export function Hero() {
 
       <div className="container-x relative flex min-h-[100svh] flex-col pb-10 md:pb-14 pt-24 md:pt-24">
         {/* kinetic headline */}
-        <div className="relative my-auto py-6 md:py-14 lg:pt-28 lg:pb-12">
+        <div data-hero-graphic-area className="relative my-auto py-6 md:py-14 lg:pt-28 lg:pb-12">
           <div className="relative w-full lg:w-fit max-w-full">
             <div className="relative w-full lg:w-fit max-w-full">
               {/* The glow and dialogues follow the headline rather than the viewport. */}
@@ -328,7 +329,7 @@ export function Hero() {
                     transition={{ delay: 0.7, type: "spring", stiffness: 120, damping: 12 }}
                     className="relative ml-1 mr-0 -mt-[0.30em] block w-fit font-script text-[clamp(3rem,17.25vw,6.75rem)] leading-[0.95] text-green [text-shadow:6px_6px_0_#000] lg:ml-0 lg:mr-0 lg:left-0 lg:-mt-[0.25em] lg:text-[clamp(2.625rem,8.925vw,9.975rem)]"
                   >
-                    cook.
+                    <span data-cook-baseline-start aria-hidden="true" className="inline-block size-0 align-baseline" />{"cook."}<span data-cook-baseline-end aria-hidden="true" className="inline-block size-0 align-baseline" />
                   </motion.span>
                 </motion.span>
               </h1>
@@ -369,11 +370,13 @@ export function Hero() {
                   </div>
                 </div>
             </div>
-            <div className="relative mt-2 flex w-full items-center sm:mt-3 lg:w-fit">
+          </div>
+
+          <div className="relative mt-2 flex w-full items-center justify-between sm:mt-3 lg:static">
               <Link
                 href="/tickets"
                 onClick={() => track("ticket_cta_click", { source: "hero" })}
-                className="inline-flex min-h-12 items-center gap-3 rounded-full bg-green px-5 py-3 font-mono text-xs sm:min-h-14 sm:gap-4 sm:px-8 sm:py-4 sm:text-sm font-semibold uppercase tracking-[0.14em] text-void transition-colors hover:bg-green-soft"
+                className="inline-flex min-h-12 shrink-0 items-center gap-3 whitespace-nowrap rounded-full bg-green px-5 py-3 font-mono text-xs sm:min-h-14 sm:gap-4 sm:px-8 sm:py-4 sm:text-sm font-semibold uppercase tracking-[0.14em] text-void transition-colors hover:bg-green-soft"
               >
                 Get Your Ticket
                 <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
@@ -381,9 +384,12 @@ export function Hero() {
                 </svg>
               </Link>
 
-            </div>
-
+              {/* Preserve the original compact CTA row footprint. The artwork
+                  is placed independently, so enlarging it never moves the CTA. */}
+              <div aria-hidden="true" className="ml-2 aspect-[340/250] min-w-0 max-w-[11.5rem] flex-1 sm:ml-4 md:max-w-[14rem] lg:hidden" />
           </div>
+
+          <HeroBuildGraphic className="right-0 bottom-0 w-[40%] max-w-none lg:w-[24vw] xl:w-[30vw] 2xl:max-w-[32rem]" />
 
         </div>
 
@@ -424,4 +430,5 @@ export function Hero() {
     </section>
   );
 }
+
 
