@@ -33,7 +33,8 @@ export function GlyphPitch(p: P) {
     <Svg {...p}>
       <path {...S} fill="var(--g-fill)" d="M18 50c0-6 4-9 9-9h14l40-22c5-3 9 0 9 5v70c0 5-4 8-9 5L41 77H27c-5 0-9-3-9-9z" />
       <path {...S} fill="var(--g-alt)" d="M41 77l7 24c1 4-1 6-5 6h-6c-3 0-5-2-6-5l-6-25" />
-      <path {...S} d="M100 44c6 4 6 26 0 30M108 36c10 8 10 38 0 46" />
+      <path {...S} data-journey-part="pitch-wave-inner" d="M100 44c6 4 6 26 0 30" />
+      <path {...S} data-journey-part="pitch-wave-outer" d="M108 36c10 8 10 38 0 46" />
       <path {...S} d="M41 42v34" />
     </Svg>
   );
@@ -42,11 +43,11 @@ export function GlyphPitch(p: P) {
 export function GlyphConnect(p: P) {
   return (
     <Svg {...p}>
-      <path {...S} fill="var(--g-fill)" d="M14 58c-2-22 14-38 32-36 16 2 26 16 24 32-2 18-16 30-32 28-14-2-23-10-24-24z" />
-      <path {...S} fill="var(--g-alt)" d="M52 64c0-20 14-34 32-32 16 2 24 16 22 32-2 18-18 30-34 28-12-2-20-12-20-28z" />
-      <path {...S} d="M52 64c4-2 12-2 18-8" />
-      <circle cx="40" cy="50" r="3.5" fill="var(--g-ink)" />
-      <circle cx="82" cy="60" r="3.5" fill="var(--g-ink)" />
+      <path {...S} data-journey-part="connect-left" fill="var(--g-fill)" d="M14 58c-2-22 14-38 32-36 16 2 26 16 24 32-2 18-16 30-32 28-14-2-23-10-24-24z" />
+      <path {...S} data-journey-part="connect-right" fill="var(--g-alt)" d="M52 64c0-20 14-34 32-32 16 2 24 16 22 32-2 18-18 30-34 28-12-2-20-12-20-28z" />
+      <path {...S} data-journey-part="connect-link" d="M52 64c4-2 12-2 18-8" />
+      <circle data-journey-part="connect-left" cx="40" cy="50" r="3.5" fill="var(--g-ink)" />
+      <circle data-journey-part="connect-right" cx="82" cy="60" r="3.5" fill="var(--g-ink)" />
     </Svg>
   );
 }
@@ -54,11 +55,11 @@ export function GlyphConnect(p: P) {
 export function GlyphBuild(p: P) {
   return (
     <Svg {...p}>
-      <path {...S} fill="var(--g-alt)" d="M16 74l30-14 32 14-30 15z" />
-      <path {...S} fill="var(--g-fill)" d="M16 74v20l32 15V89zM48 89v20l30-15V74z" />
-      <path {...S} fill="var(--g-fill)" d="M34 46l26-12 26 12-26 13z" />
-      <path {...S} fill="var(--g-alt)" d="M34 46v16l26 12V59zM60 59v15l26-12V46z" />
-      <path {...S} d="M86 22l10-10M92 30l14-4M78 18l2-12" />
+      <path {...S} data-journey-part="build-base" fill="var(--g-alt)" d="M16 74l30-14 32 14-30 15z" />
+      <path {...S} data-journey-part="build-base" fill="var(--g-fill)" d="M16 74v20l32 15V89zM48 89v20l30-15V74z" />
+      <path {...S} data-journey-part="build-upper" fill="var(--g-fill)" d="M34 46l26-12 26 12-26 13z" />
+      <path {...S} data-journey-part="build-upper" fill="var(--g-alt)" d="M34 46v16l26 12V59zM60 59v15l26-12V46z" />
+      <path {...S} data-journey-part="build-sparks" d="M86 22l10-10M92 30l14-4M78 18l2-12" />
     </Svg>
   );
 }
@@ -68,9 +69,9 @@ export function GlyphLearn(p: P) {
     <Svg {...p}>
       <path {...S} fill="var(--g-alt)" d="M10 62c14-26 34-38 52-38s36 12 50 38c-14 24-32 36-50 36S24 86 10 62z" />
       <path {...S} fill="var(--g-fill)" d="M40 61c0-13 10-23 22-23s22 10 22 23-10 22-22 22-22-9-22-22z" />
-      <circle cx="62" cy="61" r="8" fill="var(--g-ink)" />
-      <circle cx="66" cy="56" r="2.6" fill="var(--g-alt)" />
-      <path {...S} d="M60 6v10M30 14l6 8M92 14l-6 8" />
+      <circle data-journey-part="learn-pupil" cx="62" cy="61" r="8" fill="var(--g-ink)" />
+      <circle data-journey-part="learn-pupil" cx="66" cy="56" r="2.6" fill="var(--g-alt)" />
+      <path {...S} data-journey-part="learn-rays" d="M60 6v10M30 14l6 8M92 14l-6 8" />
     </Svg>
   );
 }
@@ -78,8 +79,8 @@ export function GlyphLearn(p: P) {
 export function GlyphPresent(p: P) {
   return (
     <Svg {...p}>
-      <path {...S} fill="var(--g-alt)" d="M44 14l32 0 18 74H26z" opacity=".9" />
-      <path {...S} fill="var(--g-fill)" d="M12 96c0-6 22-10 48-10s48 4 48 10-22 12-48 12-48-6-48-12z" />
+      <path {...S} data-journey-part="present-beam" fill="var(--g-alt)" d="M44 14l32 0 18 74H26z" opacity=".9" />
+      <path {...S} data-journey-part="present-stage" fill="var(--g-fill)" d="M12 96c0-6 22-10 48-10s48 4 48 10-22 12-48 12-48-6-48-12z" />
       <path {...S} fill="var(--g-ink)" d="M60 52c-6 0-9 5-9 10l2 22h14l2-22c0-5-3-10-9-10z" />
       <circle cx="60" cy="43" r="7" fill="var(--g-ink)" />
     </Svg>

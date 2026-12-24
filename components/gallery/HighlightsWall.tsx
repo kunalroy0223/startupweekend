@@ -23,100 +23,16 @@ const videos = highlights
 
 type ArchiveItem = (typeof photos)[number];
 
-const photoShapes = [
-  "aspect-[4/3] w-[64vw] max-w-[300px] sm:w-[320px] lg:w-[380px] lg:max-w-none",
-  "aspect-[3/4] w-[42vw] max-w-[195px] sm:w-[210px] lg:w-[245px] lg:max-w-none",
-  "aspect-[5/4] w-[58vw] max-w-[270px] sm:w-[290px] lg:w-[340px] lg:max-w-none",
-  "aspect-square w-[50vw] max-w-[230px] sm:w-[240px] lg:w-[280px] lg:max-w-none",
-];
+// One responsive frame for every photo, including every looped copy.
+const photoFrameClass =
+  "aspect-[4/3] w-[64vw] max-w-[300px] lg:w-[360px] lg:max-w-none xl:w-[380px]";
 
 const rotations = [
   "-rotate-1 sm:-rotate-2",
-  "rotate-1",
-  "-rotate-1",
+  "rotate-1 sm:rotate-2",
+  "-rotate-1 sm:-rotate-2",
   "rotate-1 sm:rotate-2",
 ];
-
-const controlClass =
-  "grid size-9 shrink-0 place-items-center rounded-full border border-white/20 text-white transition-colors hover:border-green hover:bg-green hover:text-void focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green md:size-10";
-
-/* Navigation icons */
-
-function Arrow({
-  direction,
-}: {
-  direction: "left" | "right";
-}) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={`size-4 ${
-        direction === "left" ? "rotate-180" : ""
-      }`}
-      aria-hidden="true"
-    >
-      <path
-        d="M4 12h15m-6-6 6 6-6 6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function PlaybackIcon({ paused }: { paused: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-4"
-      aria-hidden="true"
-    >
-      {paused ? (
-        <path d="M7 4l13 8-13 8z" fill="currentColor" />
-      ) : (
-        <>
-          <rect
-            x="6"
-            y="4"
-            width="4"
-            height="16"
-            rx="1"
-            fill="currentColor"
-          />
-          <rect
-            x="14"
-            y="4"
-            width="4"
-            height="16"
-            rx="1"
-            fill="currentColor"
-          />
-        </>
-      )}
-    </svg>
-  );
-}
-
-function MuteIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-3.5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M11 5 6 9H3v6h3l5 4V5Z" />
-      <path d="m16 9 6 6m0-6-6 6" />
-    </svg>
-  );
-}
 
 /* Muted video preview */
 
@@ -227,7 +143,6 @@ function Filmstrip({
   const viewportRef = useRef<HTMLDivElement>(null);
   const groupRef = useRef<HTMLDivElement>(null);
 
-  const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [touching, setTouching] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -269,7 +184,6 @@ function Filmstrip({
   const isVideo = kind === "video";
 
   const stopped =
-    paused ||
     hovered ||
     touching ||
     focused ||
@@ -282,7 +196,6 @@ function Filmstrip({
     visible &&
     pageVisible &&
     !lightboxOpen &&
-    !paused &&
     !reduceMotion;
 
   /* Pause when the section leaves the viewport. */
@@ -362,38 +275,6 @@ function Filmstrip({
     return () => cancelAnimationFrame(frame);
   }, [stopped, isVideo]);
 
-  /* Manual navigation */
-
-  const move = (direction: -1 | 1) => {
-    const viewport = viewportRef.current;
-    const group = groupRef.current;
-
-    if (!viewport || !group) return;
-
-    setTouching(true);
-    resumeAfterInteraction();
-
-    const loopWidth = group.getBoundingClientRect().width;
-    const distance = viewport.clientWidth * 0.7;
-
-    let position = viewport.scrollLeft;
-
-    if (direction === -1 && position < distance) {
-      position += loopWidth;
-      viewport.scrollLeft = position;
-    }
-
-    if (direction === 1 && position >= loopWidth) {
-      position %= loopWidth;
-      viewport.scrollLeft = position;
-    }
-
-    viewport.scrollBy({
-      left: direction * distance,
-      behavior: reduceMotion ? "auto" : "smooth",
-    });
-  };
-
   return (
     <section
       ref={sectionRef}
@@ -402,7 +283,7 @@ function Filmstrip({
     >
       {/* Archive heading */}
 
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3 md:mb-6">
+      <div className="mb-4 md:mb-6">
         <div>
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-green md:text-xs">
             {isVideo ? "Video highlights" : "Photo archive"}
@@ -416,44 +297,6 @@ function Filmstrip({
               ? "Relive the energy."
               : "The weekend in frames."}
           </h3>
-        </div>
-
-        {/* Compact navigation controls */}
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            aria-label={`Previous ${kind}s`}
-            onClick={() => move(-1)}
-            className={controlClass}
-          >
-            <Arrow direction="left" />
-          </button>
-
-          <button
-            type="button"
-            aria-label={
-              paused
-                ? `Resume ${kind} carousel`
-                : `Pause ${kind} carousel`
-            }
-            onClick={() => setPaused((previous) => !previous)}
-            disabled={Boolean(reduceMotion)}
-            className={`${controlClass} disabled:opacity-40`}
-          >
-            <PlaybackIcon
-              paused={paused || Boolean(reduceMotion)}
-            />
-          </button>
-
-          <button
-            type="button"
-            aria-label={`Next ${kind}s`}
-            onClick={() => move(1)}
-            className={controlClass}
-          >
-            <Arrow direction="right" />
-          </button>
         </div>
       </div>
 
@@ -531,7 +374,7 @@ function Filmstrip({
                       className={`relative block overflow-hidden rounded-lg bg-ink text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green ${
                         isVideo
                           ? "aspect-video w-[78vw] max-w-[340px] md:w-[400px] md:max-w-none xl:w-[440px]"
-                          : photoShapes[i % photoShapes.length]
+                          : photoFrameClass
                       }`}
                     >
                       {/* Media */}
@@ -546,7 +389,7 @@ function Filmstrip({
                           src={slot.src}
                           alt={slot.alt}
                           fill
-                          sizes="(max-width: 767px) 72vw, 380px"
+                          sizes="(min-width: 1280px) 380px, (min-width: 1024px) 360px, (min-width: 469px) 300px, 64vw"
                           className="object-cover motion-safe:transition-transform motion-safe:duration-700 group-hover:scale-105"
                         />
                       ) : (
@@ -560,31 +403,6 @@ function Filmstrip({
                       {/* Subtle caption gradient */}
 
                       <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
-
-                      {/* Muted video indicator */}
-
-                      {isVideo && (
-                        <span className="absolute right-3 top-3 grid size-7 place-items-center rounded-full bg-black/65 text-white backdrop-blur-sm">
-                          <MuteIcon />
-                        </span>
-                      )}
-
-                      {/* Hover play button */}
-
-                      {isVideo && (
-                        <span className="absolute left-1/2 top-1/2 hidden size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-green text-void opacity-0 transition-opacity lg:grid lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
-                          <svg
-                            viewBox="0 0 24 24"
-                            className="ml-0.5 size-5 md:size-6"
-                            aria-hidden="true"
-                          >
-                            <path
-                              d="M6 4l14 8-14 8z"
-                              fill="currentColor"
-                            />
-                          </svg>
-                        </span>
-                      )}
 
                       {/* Caption */}
 
@@ -615,18 +433,7 @@ function Filmstrip({
             ))}
           </div>
         </div>
-
-
       </div>
-
-      {/* Minimal video instruction */}
-
-      {isVideo && (
-        <p className="mt-2 flex items-center gap-2 text-xs text-white/50 md:text-sm">
-          <MuteIcon />
-          Tap any video to watch with sound.
-        </p>
-      )}
     </section>
   );
 }
