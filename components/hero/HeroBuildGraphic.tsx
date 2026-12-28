@@ -866,8 +866,8 @@ export function HeroBuildGraphic({ className }: { className?: string }) {
       elapsed += dt;
       if (reduced.matches) {
         rocket.x = START.x;
-        rocket.y = START.y - (launchCount % 2) * 9;
-        rocket.angle = REST_ANGLE - (launchCount % 2) * .12;
+        rocket.y = START.y;
+        rocket.angle = REST_ANGLE;
         rocket.scale = restSize;
         rocket.alpha = 1;
         trail.length = 0;
@@ -920,9 +920,7 @@ export function HeroBuildGraphic({ className }: { className?: string }) {
           : held ? clamp(pointer.x, 175, 235) : START.x + (pointer.active ? dx * .12 : 0);
         const y = compact ? START.y + floating + (pointer.active ? clamp(dy * .04, -3, 3) : 0)
           : held ? clamp(pointer.y, 92, 131) : START.y + floating + (pointer.active ? dy * .12 : 0);
-        const angle = held && dragged
-          ? clamp(Math.atan2(-Math.max(16, 48 - dy * .4), Math.max(24, 75 + dx * .6)), compact ? -.7 : -1.05, compact ? -.46 : -.32)
-          : REST_ANGLE + (pointer.active ? clamp(dx * .0015, compact ? -.035 : -.15, compact ? .035 : .15) : Math.sin(elapsed * .9) * .035);
+        const angle = REST_ANGLE + (pointer.active ? clamp(dx * .0015, compact ? -.035 : -.15, compact ? .035 : .15) : Math.sin(elapsed * .9) * .035);
         rocket.angle = mix(rocket.angle, angle, smooth);
         rocket.scale = mix(rocket.scale, held ? restSize * .94 : restSize, smooth);
         const bounded = keepInFrame(mix(rocket.x, x, smooth), mix(rocket.y, y, smooth), rocket.angle, rocket.scale);
