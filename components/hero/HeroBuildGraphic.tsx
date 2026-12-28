@@ -546,60 +546,147 @@ function drawRocket(ctx: CanvasRenderingContext2D, pose: Pose, time: number, thr
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
-  // Layered, translucent combustion. Keep the original maximum reach
-  // and nozzle position so the existing flight path stays untouched.
-  const power = typeof thrust === "number" ? clamp(thrust, 0, 1) : Number(thrust);
-  const flicker = Math.sin(time * 19) * .55 + Math.sin(time * 31.7) * .30 + Math.sin(time * 47.3) * .15;
-  const length = mix(40, 63, power) + flicker * mix(3, 7, power);
-  const tip = -105 - length;
-  ctx.save();
-  function plume(reach: number, width: number, stops: Array<[number, string]>) {
-    const end = mix(-97, tip, reach);
-    const gradient = ctx.createLinearGradient(-97, 0, end, 0);
-    stops.forEach(([at, color]) => gradient.addColorStop(at, color));
-    const sway = flicker * width * .12;
-    ctx.fillStyle = gradient;
-    ctx.beginPath();
-    ctx.moveTo(-96, -width);
-    ctx.bezierCurveTo(-112, -width * 1.05, end + 12, -width * .42 + sway, end, sway);
-    ctx.bezierCurveTo(end + 12, width * .42 + sway, -112, width * 1.05, -96, width);
-    ctx.closePath();
-    ctx.fill();
-  }
-  ctx.shadowColor = "rgba(57,196,99,.45)";
-  ctx.shadowBlur = mix(5, 11, power);
-  plume(1, 12, [[0,"rgba(105,230,172,.40)"],[.35,"rgba(65,185,140,.24)"],[.72,"rgba(57,196,99,.08)"],[1,"rgba(57,196,99,0)"]]);
-  ctx.shadowBlur = 0;
-  plume(.88, 8, [[0,"rgba(205,245,255,.90)"],[.28,"rgba(139,215,255,.72)"],[.64,"rgba(90,178,213,.26)"],[1,"rgba(90,178,213,0)"]]);
-  plume(.58, 4.5, [[0,"#ffffff"],[.24,"rgba(245,252,255,.98)"],[.62,"rgba(190,232,255,.62)"],[1,"rgba(190,232,255,0)"]]);
-  // Restrained expansion cells within the plume, not sparks or smoke.
-  for (let i = 0; i < 3; i++) {
-    const x = -109 - i * length * .20;
-    const r = 3.2 - i * .65;
-    const cell = ctx.createRadialGradient(x, 0, 0, x, 0, r * 2);
-    cell.addColorStop(0, `rgba(230,250,255,${(.22-i*.05)*(1+flicker*.15)})`);
-    cell.addColorStop(1, "rgba(150,220,255,0)");
-    ctx.fillStyle = cell;
-    ctx.fillRect(x-r*2,-r*2,r*4,r*4);
-  }
-  ctx.restore();
+  const power = typeof thrust === "number"
+    ? clamp(thrust, 0, 1)
+    : Number(thrust);
 
-  // The 3D view variants are prepared during idle time. No new mesh
-  // rasterization occurs in the flight loop after the neutral view exists.
+  const flicker =
+    Math.sin(time * 19) * .55 +
+    Math.sin(time * 31.7) * .30 +
+    Math.sin(time * 47.3) * .15;
+
+  const length = mix(40, 63, power)
+    + flicker * mix(3, 7, power);
+
+  const yaw = .19;
+  const nozzleX = -103.8 * Math.cos(yaw);
+  const nozzleRadius = 15.8;
+  const tip = nozzleX - length;
+
+  // Render the existing 3D rocket.
   const roll = Math.sin(time * .75) * 4;
   const neutral = rocketSprite(0);
   const available = [...spriteCache.keys()].sort((a,b)=>a-b);
   const lo = available.filter(i=>i<=roll).at(-1) ?? available[0];
   const hi = available.find(i=>i>=roll) ?? available.at(-1)!;
   const lower = spriteCache.get(lo) ?? neutral;
+
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(lower, -128, -71, 254, 142);
+
   if (hi !== lo && spriteCache.has(hi)) {
     const blend = clamp((roll-lo)/(hi-lo),0,1);
     ctx.globalAlpha = pose.alpha * blend;
     ctx.drawImage(spriteCache.get(hi)!, -128, -71, 254, 142);
   }
+
+  ctx.globalAlpha = pose.alpha;
+
+  // Restrict combustion to the nozzle aperture
+  // and the space immediately behind it.
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(-240, -65, 240 + nozzleX, 130);
+  ctx.ellipse(
+    nozzleX, 0,
+    nozzleRadius * Math.sin(yaw),
+    nozzleRadius,
+    0, 0, Math.PI * 2
+  );
+  ctx.clip();
+
+  function plume(
+    reach: number,
+    rootWidth: number,
+    expansion: number,
+    stops: Array<[number, string]>
+  ) {
+    const end = mix(nozzleX, tip, reach);
+    const distance = nozzleX - end;
+    const width = rootWidth * (1 + flicker * .035);
+    const sway = flicker * 1.8;
+
+    const gradient = ctx.createLinearGradient(
+      nozzleX, 0, end, 0
+    );
+
+    stops.forEach(([at, color]) =>
+      gradient.addColorStop(at, color)
+    );
+
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+
+    ctx.moveTo(nozzleX + 3, -width);
+
+    ctx.bezierCurveTo(
+      nozzleX - distance * .20, -width * expansion,
+      nozzleX - distance * .60, -width * .65,
+      end, sway
+    );
+
+    ctx.bezierCurveTo(
+      nozzleX - distance * .60, width * .65,
+      nozzleX - distance * .20, width * expansion,
+      nozzleX + 3, width
+    );
+
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Broad emerald outer combustion.
+  ctx.shadowColor = "rgba(57,196,99,.55)";
+  ctx.shadowBlur = mix(5, 11, power);
+
+  plume(1, 15.5, 1.25, [
+    [0, "rgba(105,230,172,.85)"],
+    [.30, "rgba(65,185,140,.50)"],
+    [.72, "rgba(57,196,99,.14)"],
+    [1, "rgba(57,196,99,0)"]
+  ]);
+
+  ctx.shadowBlur = 0;
+
+  // Blue-white combustion layer.
+  plume(.88, 12.5, 1.12, [
+    [0, "rgba(205,245,255,1)"],
+    [.28, "rgba(139,215,255,.90)"],
+    [.64, "rgba(90,178,213,.40)"],
+    [1, "rgba(90,178,213,0)"]
+  ]);
+
+  // White-hot inner core.
+  plume(.65, 9, 1.04, [
+    [0, "#ffffff"],
+    [.24, "rgba(245,252,255,.98)"],
+    [.62, "rgba(190,232,255,.75)"],
+    [1, "rgba(190,232,255,0)"]
+  ]);
+
+  ctx.restore();
+
+  // Illuminate the interior of the nozzle.
+  ctx.save();
+  ctx.translate(nozzleX, 0);
+  ctx.scale(Math.sin(yaw), 1);
+
+  const ignition = ctx.createRadialGradient(
+    0, 0, 0, 0, 0, nozzleRadius
+  );
+
+  ignition.addColorStop(0, "#ffffff");
+  ignition.addColorStop(.45, "#d5faff");
+  ignition.addColorStop(.80, "rgba(105,230,210,.90)");
+  ignition.addColorStop(1, "rgba(57,196,99,.15)");
+
+  ctx.fillStyle = ignition;
+  ctx.beginPath();
+  ctx.arc(0, 0, nozzleRadius, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
   ctx.restore();
 }
 
@@ -610,7 +697,7 @@ function drawRocket(ctx: CanvasRenderingContext2D, pose: Pose, time: number, thr
  */
 export function HeroBuildGraphic({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const buttonRef = useRef<HTMLDivElement>(null);
   const bridgeRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -628,11 +715,7 @@ export function HeroBuildGraphic({ className }: { className?: string }) {
     let launchFrom: Pose = { ...rocket };
     let launchTime = -1;
     let launchEnd = { x: 349, y: 22 };
-    let launchCount = 0;
     let pressed: number | null = null;
-    let origin = { x: 0, y: 0 };
-    let dragged = false;
-    let suppressClick = false;
     let elapsed = 0;
     let last = 0;
     let raf = 0;
@@ -885,23 +968,6 @@ export function HeroBuildGraphic({ className }: { className?: string }) {
       }
     }
 
-    function launch() {
-      finishIntro();
-      launchCount++;
-      button?.setAttribute("data-launch-count", String(launchCount));
-      if (reduced.matches) {
-        draw(0, true);
-        return;
-      }
-      launchFrom = { ...rocket, scale: Math.max(.75, rocket.scale) };
-      const angle = clamp(launchFrom.angle, -1.05, -.32);
-      const dx = Math.cos(angle), dy = Math.sin(angle);
-      const distance = Math.max(0, Math.min((W - 19 - launchFrom.x) / dx, (19 - launchFrom.y) / dy));
-      launchEnd = { x: launchFrom.x + dx * distance, y: launchFrom.y + dy * distance };
-      launchTime = 0;
-      trail.length = 0;
-    }
-
     function updatePointer(e: PointerEvent) {
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
@@ -911,54 +977,14 @@ export function HeroBuildGraphic({ className }: { className?: string }) {
       pointer.x = clamp((x - offsetX) / scale, 0, W);
       pointer.y = clamp((y - offsetY) / scale, 0, H);
       pointer.active = true;
-      if (pressed === e.pointerId && Math.hypot(e.clientX - origin.x, e.clientY - origin.y) > 7) dragged = true;
     }
 
     function onMove(e: PointerEvent) {
-      if (e.pointerType === "mouse" || pressed === e.pointerId) updatePointer(e);
-    }
-
-    function onDown(e: PointerEvent) {
-      if (!e.isPrimary || e.button !== 0) return;
-      finishIntro();
-      pressed = e.pointerId;
-      origin = { x: e.clientX, y: e.clientY };
-      dragged = false;
-      suppressClick = false;
-      launchTime = -1;
-      trail.length = 0;
-      button?.setPointerCapture(e.pointerId);
-      updatePointer(e);
-    }
-
-    function onUp(e: PointerEvent) {
-      if (pressed !== e.pointerId) return;
-      const shouldLaunch = dragged;
-      pressed = null;
-      pointer.active = false;
-      suppressClick = shouldLaunch;
-      if (button?.hasPointerCapture(e.pointerId)) button.releasePointerCapture(e.pointerId);
-      if (shouldLaunch) launch();
-    }
-
-    function onCancel() {
-      if (pressed === null) return;
-      pressed = null;
-      pointer.active = false;
-      suppressClick = true;
+      if (e.pointerType === "mouse") updatePointer(e);
     }
 
     function onLeave() {
-      if (pressed === null) pointer.active = false;
-    }
-
-    function onClick(e: MouseEvent) {
-      if (e.detail !== 0 && suppressClick) {
-        suppressClick = false;
-        return;
-      }
-      suppressClick = false;
-      launch();
+      pointer.active = false;
     }
 
     const desktop = window.matchMedia("(min-width: 1024px)");
@@ -1340,13 +1366,13 @@ export function HeroBuildGraphic({ className }: { className?: string }) {
     observer.observe(button);
     ro.observe(canvas);
 
-    button.addEventListener("pointerdown", onDown);
+    
     button.addEventListener("pointermove", onMove);
-    button.addEventListener("pointerup", onUp);
-    button.addEventListener("pointercancel", onCancel);
-    button.addEventListener("lostpointercapture", onCancel);
+    
+    
+    
     button.addEventListener("pointerleave", onLeave);
-    button.addEventListener("click", onClick);
+    
     document.addEventListener("visibilitychange", sync);
     reduced.addEventListener("change", sync);
     resize();
@@ -1385,13 +1411,13 @@ export function HeroBuildGraphic({ className }: { className?: string }) {
       window.removeEventListener("resize", fitDesktop);
       clearDesktopStyles();
       if (ticket?.style) { ticket.style.position = originalTicketPosition; ticket.style.zIndex = originalTicketZ; }
-      button.removeEventListener("pointerdown", onDown);
+      
       button.removeEventListener("pointermove", onMove);
-      button.removeEventListener("pointerup", onUp);
-      button.removeEventListener("pointercancel", onCancel);
-      button.removeEventListener("lostpointercapture", onCancel);
+      
+      
+      
       button.removeEventListener("pointerleave", onLeave);
-      button.removeEventListener("click", onClick);
+      
       document.removeEventListener("visibilitychange", sync);
       reduced.removeEventListener("change", sync);
     };
@@ -1404,21 +1430,16 @@ export function HeroBuildGraphic({ className }: { className?: string }) {
         aria-hidden="true"
         className="pointer-events-none absolute hidden"
       />
-      <button
+      <div
       ref={buttonRef}
-      type="button"
-      aria-label="Launch the rocket. Tap, click or press Enter to launch; drag and release to aim."
-      data-launch-count="0"
-      data-lenis-prevent
       style={{ background: "none", boxShadow: "none", border: "none", WebkitTapHighlightColor: "transparent" }}
       className={cn(
-        "absolute block aspect-[380/220] touch-pan-y select-none cursor-grab rounded-xl border-0 bg-transparent p-0 active:cursor-grabbing lg:touch-none",
-        "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green",
+        "absolute block aspect-[380/220] select-none cursor-default rounded-xl border-0 bg-transparent p-0",
         className,
       )}
     >
       <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 block size-full" />
-      </button>
+      </div>
     </>
   );
 }
